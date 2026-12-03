@@ -320,6 +320,26 @@ const TIPOS={
           {t:` matrícula: ${v.matricula||'________'}, do cargo comissionado de ${v.cargo||'____________'}, desfazendo na data da publicação deste Ato, a relação jurídica entre o servidor e o Poder Legislativo do Município de Rio Verde, Estado de Goiás.`}]});
     }
   },
+  exoneracaoFutura:{
+    cat:'portarias',icone:'portaria',nome:'Exoneração com data futura',desc:'Portaria que exonera servidor de cargo em comissão em data posterior (ex.: 31/12)',
+    fonte:'Times New Roman',sz:24,lh1:1.15,
+    campos:[
+      {id:'numero',rot:'Nº da portaria',tipo:'texto',metade:true,ph:'306'},{id:'ano',rot:'Ano',tipo:'texto',metade:true,padrao:()=>String(new Date().getFullYear())},
+      {id:'nome',rot:'Nome do servidor exonerado',tipo:'texto',ph:'Nome completo'},
+      {id:'matricula',rot:'Matrícula',tipo:'texto',metade:true},{id:'cargo',rot:'Cargo comissionado',tipo:'texto',metade:true,ph:'Assessor Parlamentar de Gabinete I'},
+      {id:'dataExoneracao',rot:'Exonerado a partir de (data futura)',tipo:'data',padrao:()=>String(new Date().getFullYear())+'-12-31'},
+      ...camposEfeitos,
+      {id:'data',rot:'Data da portaria',tipo:'data',padrao:hojeIso},
+      {id:'considerandos',rot:'Considerandos (um parágrafo por bloco, separados por linha em branco)',tipo:'area',padrao:()=>CONSIDERANDOS_EXON}
+    ],
+    arquivo:v=>arquivoPortaria(v).replace('Portaria-','Portaria-exoneracao-futura-'),
+    blocos(v,c){
+      return blocosPortaria(v,c,{titulo:`PORTARIA Nº. ${v.numero||'___'}/${v.ano||'____'}`,ementa:'(Exonera o(a) servidor(a) do cargo que menciona)',
+        abertura:'NO USO DAS ATRIBUIÇÕES LEGAIS DE SEU CARGO, ETC E ...',
+        art1:[{t:'Art. 1.º -',b:1},{t:' Exonerar o(a) servidor(a) '},{t:(v.nome||'').toLocaleUpperCase('pt-BR')||'____________',b:1},
+          {t:` matrícula: ${v.matricula||'________'}, do cargo comissionado de ${v.cargo||'____________'}, desfazendo em ${dataBr(v.dataExoneracao)||'__/__/____'}, a relação jurídica entre o servidor e o Poder Legislativo do Município de Rio Verde, Estado de Goiás.`}]});
+    }
+  },
   troca:{
     cat:'portarias',icone:'portaria',nome:'Troca de cargo comissionado',desc:'Portaria que exonera de um cargo em comissão e, no mesmo ato, nomeia para outro',
     fonte:'Times New Roman',sz:24,lh1:1.15,

@@ -217,9 +217,10 @@ CONSIDERANDO A LEI 7.435/2023 QUE DISPÕE SOBRE O PLANO DE CARGOS E REMUNERAÇÃ
 /* esqueleto comum das portarias: título, ementa, abertura, considerandos, RESOLVE, artigos, "Cumpra-se", data e assinatura do presidente */
 function blocosPortaria(v,c,o){
   const pres=c.presidente.toLocaleUpperCase('pt-BR'),org=c.orgao.toLocaleUpperCase('pt-BR');
-  const art2=v.retro==='retroage'&&v.dataRetro
-    ?`Esta Portaria entrará em vigência na data de sua publicação, com efeitos retroativos a partir de ${dataBr(v.dataRetro)}, revogadas as disposições contrárias.`
-    :'Esta Portaria entrará em vigência na data de sua publicação, revogadas as disposições contrárias.';
+  const vigor=o.vigor?'entra em vigor':'entrará em vigência',contra=o.vigor?'em contrário':'contrárias';
+  const art2=o.art2||(v.retro==='retroage'&&v.dataRetro
+    ?`Esta Portaria ${vigor} na data de sua publicação, com efeitos retroativos a partir de ${dataBr(v.dataRetro)}, revogadas as disposições ${contra}.`
+    :`Esta Portaria ${vigor} na data de sua publicação, revogadas as disposições ${contra}.`);
   const bl=[
     {k:'titulo',t:o.titulo,depois:480},
     {k:'par',runs:[{t:o.ementa}],jc:'center',depois:360,line:240},
@@ -314,10 +315,10 @@ const TIPOS={
     ],
     arquivo:v=>arquivoPortaria(v).replace('Portaria-','Portaria-exoneracao-'),
     blocos(v,c){
-      return blocosPortaria(v,c,{titulo:`PORTARIA Nº. ${v.numero||'___'}/${v.ano||'____'}`,ementa:'(Exonera o(a) servidor(a) do cargo que menciona)',
+      return blocosPortaria(v,c,{titulo:`PORTARIA Nº. ${v.numero||'___'}/${v.ano||'____'}`,ementa:'(Exonera o(a) servidor(a) do cargo que menciona)',vigor:1,
         abertura:'NO USO DAS ATRIBUIÇÕES LEGAIS DE SEU CARGO, ETC E ...',
         art1:[{t:'Art. 1.º -',b:1},{t:' Exonerar o(a) servidor(a) '},{t:(v.nome||'').toLocaleUpperCase('pt-BR')||'____________',b:1},
-          {t:` matrícula: ${v.matricula||'________'}, do cargo comissionado de ${v.cargo||'____________'}, desfazendo na data da publicação deste Ato, a relação jurídica entre o servidor e o Poder Legislativo do Município de Rio Verde, Estado de Goiás.`}]});
+          {t:`, matrícula nº ${v.matricula||'________'}, do cargo comissionado de ${v.cargo||'____________'}, extinguindo-se, na data da publicação deste Ato, a relação jurídica entre o(a) servidor(a) e o Poder Legislativo do Município de Rio Verde, Estado de Goiás.`}]});
     }
   },
   exoneracaoFutura:{
@@ -328,16 +329,15 @@ const TIPOS={
       {id:'nome',rot:'Nome do servidor exonerado',tipo:'texto',ph:'Nome completo'},
       {id:'matricula',rot:'Matrícula',tipo:'texto',metade:true},{id:'cargo',rot:'Cargo comissionado',tipo:'texto',metade:true,ph:'Assessor Parlamentar de Gabinete I'},
       {id:'dataExoneracao',rot:'Exonerado a partir de (data futura)',tipo:'data',padrao:()=>String(new Date().getFullYear())+'-12-31'},
-      ...camposEfeitos,
       {id:'data',rot:'Data da portaria',tipo:'data',padrao:hojeIso},
       {id:'considerandos',rot:'Considerandos (um parágrafo por bloco, separados por linha em branco)',tipo:'area',padrao:()=>CONSIDERANDOS_EXON}
     ],
     arquivo:v=>arquivoPortaria(v).replace('Portaria-','Portaria-exoneracao-futura-'),
     blocos(v,c){
-      return blocosPortaria(v,c,{titulo:`PORTARIA Nº. ${v.numero||'___'}/${v.ano||'____'}`,ementa:'(Exonera o(a) servidor(a) do cargo que menciona)',
+      return blocosPortaria(v,c,{titulo:`PORTARIA Nº. ${v.numero||'___'}/${v.ano||'____'}`,ementa:'(Exonera o(a) servidor(a) do cargo que menciona)',vigor:1,art2:`Esta Portaria entra em vigor na data de sua publicação, produzindo efeitos a partir de ${dataExtenso(dataIso(v.dataExoneracao))||'__ de ______ de ____'}, revogadas as disposições em contrário.`,
         abertura:'NO USO DAS ATRIBUIÇÕES LEGAIS DE SEU CARGO, ETC E ...',
         art1:[{t:'Art. 1.º -',b:1},{t:' Exonerar o(a) servidor(a) '},{t:(v.nome||'').toLocaleUpperCase('pt-BR')||'____________',b:1},
-          {t:` matrícula: ${v.matricula||'________'}, do cargo comissionado de ${v.cargo||'____________'}, desfazendo em ${dataBr(v.dataExoneracao)||'__/__/____'}, a relação jurídica entre o servidor e o Poder Legislativo do Município de Rio Verde, Estado de Goiás.`}]});
+          {t:`, matrícula nº ${v.matricula||'________'}, do cargo comissionado de ${v.cargo||'____________'}, com efeitos a partir de ${dataExtenso(dataIso(v.dataExoneracao))||'__ de ______ de ____'}, extinguindo-se, nessa data, a relação jurídica entre o(a) servidor(a) e o Poder Legislativo do Município de Rio Verde, Estado de Goiás.`}]});
     }
   },
   troca:{

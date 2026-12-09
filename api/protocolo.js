@@ -10,8 +10,9 @@
 const { centiPost, centiGet, chaveDaTela, isAdmin, usuarioDoToken, readBody, send } = require('./_centi');
 const { sessaoInvalida } = require('./_ref');
 const P = require('./_protocolo');
+const A = require('./_anexos');
 
-const MAX_ARQUIVO = 3 * 1024 * 1024;   // a Vercel aceita até 4,5 MB no pedido; em base64 o arquivo cresce 1/3
+const MAX_ARQUIVO = A.MAX;   // até 10 MB. A Vercel aceita só 4,5 MB no pedido: acima de ~3 MB o arquivo vem pelo PocketBase (campo pb)
 const TELA_PADRAO = 102991;            // ModuleKey da PO002 em 09/12/2026 (lido do menu quando possível)
 
 module.exports = async (req, res) => {
@@ -44,11 +45,17 @@ module.exports = async (req, res) => {
     if (!r.data || !r.data.Entity) { const e = new Error(msg(r) || 'O Centi não devolveu o protocolo.'); e.centi = true; throw e; }
     return r.data.Entity;
   };
-  const arquivo = () => {
+  /* o arquivo vem no pedido (dados, base64) ou, se for grande, num registro do PocketBase (pb) */
+  const arquivo = async () => {
+    if (b.pb) {
+      const f = await A.ler(String(b.pb));
+      if (f.tam > MAX_ARQUIVO) return { erro: 'Arquivo grande demais (' + (f.tam / 1048576).toFixed(1) + ' MB). O limite é 10 MB.' };
+      return { dados: f.base64, nome: P.limparNome(b.nome || f.nome), mime: String(b.mime || f.mime).slice(0, 80) };
+    }
     const dados = typeof b.dados === 'string' ? b.dados : '';
     if (!dados || !/^[A-Za-z0-9+/=]+$/.test(dados)) return { erro: 'Arquivo ausente ou inválido.' };
     const tam = Math.floor(dados.length * 3 / 4);
-    if (tam > MAX_ARQUIVO) return { erro: 'Arquivo grande demais (' + (tam / 1048576).toFixed(1) + ' MB). O limite aqui é 3 MB: anexe este pelo Centi.' };
+    if (tam > MAX_ARQUIVO) return { erro: 'Arquivo grande demais (' + (tam / 1048576).toFixed(1) + ' MB). O limite é 10 MB.' };
     return { dados, nome: P.limparNome(b.nome), mime: String(b.mime || 'application/pdf').slice(0, 80) };
   };
 
@@ -59,6 +66,7 @@ module.exports = async (req, res) => {
       const r = await post('restauth/searchentity', P.buscaProtocolo(numero));
       const achado = ((r.data && r.data.Data) || []).find(x => String(x.NrProtocolo) === numero && String(x.AnoReferencia || String(x.ProcessoAno || '').split('/')[1]) === ano);
       if (!achado) return send(res, 404, { message: 'Protocolo ' + numero + '/' + ano + ' não encontrado no Centi.' });
+      try { await A.garantir(); } catch (e) { console.error('anexos', e.message); }   // área dos arquivos grandes
       return send(res, 200, P.resumoProtocolo(await carregar(achado.Id)));
     }
     if (b.acao === 'tipo') {
@@ -72,7 +80,7 @@ module.exports = async (req, res) => {
     if (b.acao === 'descrever') {
       const chave = process.env.OPENROUTER_API_KEY;
       if (!chave) return send(res, 503, { message: 'IA não configurada (variável OPENROUTER_API_KEY na Vercel). Escreva a descrição à mão.' });
-      const a = arquivo();
+      const a = await arquivo();
       if (a.erro) return send(res, 400, { message: a.erro });
       let protocolo = null;
       if (/^\d{1,12}$/.test(String(b.id || ''))) protocolo = P.resumoProtocolo(await carregar(String(b.id)));
@@ -93,7 +101,7 @@ module.exports = async (req, res) => {
       if (!/^\d{1,12}$/.test(id)) return send(res, 400, { message: 'Protocolo inválido.' });
       if (!/^\d{1,6}$/.test(tipoId)) return send(res, 400, { message: 'Tipo inválido.' });
       if (descricao.length < 3) return send(res, 400, { message: 'Escreva a descrição do documento.' });
-      const a = arquivo();
+      const a = await arquivo();
       if (a.erro) return send(res, 400, { message: a.erro });
       const ref = await post('restauth/loadreference', P.buscaTipo(tipoId));
       const tipo = ref.data && ref.data.Values && ref.data.Values[0] && ref.data.Values[0].Object;
@@ -110,6 +118,7 @@ module.exports = async (req, res) => {
       /* confere: o documento precisa aparecer no protocolo */
       const depois = P.resumoProtocolo(await carregar(id));
       if (depois.Documentos.length <= antes) return send(res, 502, { message: 'O Centi respondeu, mas o documento não apareceu no protocolo. ' + msg(s) });
+      if (b.pb) await A.apagar(String(b.pb));   // já está no Centi: tira do PocketBase
       return send(res, 200, depois);
     }
     return send(res, 400, { message: 'Ação desconhecida.' });

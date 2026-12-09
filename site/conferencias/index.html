@@ -649,7 +649,21 @@ const PB=(function(){
       return n;
     }
   };
-  return {connect,centi,recibos,logout,get email(){return email;},get nome(){return centi.nome;},get admin(){return centi.admin;},get userId(){return userId();},url:URL_BASE};
+  /* arquivo grande do "Anexar documentos ao protocolo" (acima de 3 MB): vai para rhcmrv_anexos e a função busca de lá -> id */
+  const anexos={
+    async enviar(file){
+      if(!token) throw new Error('Entre no sistema para enviar o arquivo.');
+      const fd=new FormData();fd.append('nome',file.name);fd.append('arquivo',file);
+      const r=await fetch(URL_BASE+'/api/collections/rhcmrv_anexos/records',{method:'POST',headers:{Authorization:token},body:fd});
+      let j=null;try{j=await r.json();}catch(e){}
+      if(!r.ok){
+        if(r.status===401) clearAuth();
+        throw new Error(r.status===404?'A área de arquivos grandes ainda não existe: abra o protocolo de novo.':'Não foi possível enviar o arquivo ('+((j&&j.message)||('HTTP '+r.status))+').');
+      }
+      return j.id;
+    }
+  };
+  return {connect,centi,recibos,anexos,logout,get email(){return email;},get nome(){return centi.nome;},get admin(){return centi.admin;},get userId(){return userId();},url:URL_BASE};
 })();
 
 /* Motor das Conferências (hoje: Determinação de eventos). Classifica cada lançamento de evento de um servidor

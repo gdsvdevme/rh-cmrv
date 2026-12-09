@@ -82,7 +82,7 @@ input[type=text],input[type=number],input:not([type]),select{font:inherit;backgr
       <span id="tipoNome" class="muted">DOCUMENTAÇÃO</span>
     </div>
     <label class="drop" id="drop" for="arqs"><b>Escolher ou arrastar os arquivos</b>
-      <span class="muted">PDF ou imagem, até 3 MB cada. A IA lê cada um e sugere a descrição; confira e corrija se quiser.</span></label>
+      <span class="muted">PDF ou imagem, até 10 MB cada. A IA lê cada um e sugere a descrição; confira e corrija se quiser.</span></label>
     <input type="file" id="arqs" multiple accept="application/pdf,image/png,image/jpeg" hidden>
     <div class="fila" id="fila"></div>
     <div class="barra" id="barra" hidden>
@@ -101,7 +101,7 @@ TOAST_MS=5000;
 ligarTema();themeBtn();observarTema();
 
 let prot=null,fila=[],seq=0,ocupado=false;
-const MAX=3*1024*1024;
+const MAX=10*1024*1024,DIRETO=3*1024*1024;   // acima de 3 MB o arquivo passa pelo PocketBase (a Vercel recusa pedidos grandes)
 const b64=async f=>{const b=new Uint8Array(await f.arrayBuffer());let s='';for(let i=0;i<b.length;i+=8192) s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(s);};
 
 function renderProt(){
@@ -142,7 +142,7 @@ async function descrever(it){
   it.st='ia';it.erro='';renderFila();
   try{
     const outras=fila.filter(i=>i!==it&&i.desc).map(i=>i.desc);
-    const r=await PB.centi.protocolo('descrever',{id:prot&&prot.Id,nome:it.file.name,mime:it.file.type||'application/pdf',dados:await it.dados,outras});
+    const r=await PB.centi.protocolo('descrever',Object.assign({id:prot&&prot.Id,nome:it.file.name,mime:it.file.type||'application/pdf',outras},await envio(it)));
     if(!it.editado) it.desc=r.Descricao;
     it.st='pronto';
   }catch(e){it.st='pronto';it.erro='IA: '+e.message;}
@@ -153,12 +153,19 @@ let lendo=0;const esperaIA=[];
 function filaIA(it){esperaIA.push(it);bombear();}
 function bombear(){while(lendo<2&&esperaIA.length){const it=esperaIA.shift();lendo++;descrever(it).finally(()=>{lendo--;bombear();});}}
 
+/* {dados} para arquivo pequeno; {pb:id} para o grande, enviado uma vez ao PocketBase */
+function arquivoDe(it){
+  const p=it.file.size>DIRETO?PB.anexos.enviar(it.file).then(id=>({pb:id})):b64(it.file).then(dados=>({dados}));
+  p.catch(()=>{it.envio=null;});   // falhou: tenta de novo na próxima vez
+  return p;
+}
+const envio=it=>it.envio||(it.envio=arquivoDe(it));
 function adicionar(files){
   if(!prot){toast('Abra o protocolo primeiro.');return;}
   for(const f of files){
-    if(f.size>MAX){toast(f.name+': maior que 3 MB, anexe pelo Centi.');continue;}
+    if(f.size>MAX){toast(f.name+': maior que 10 MB, anexe pelo Centi.');continue;}
     if(!/pdf|png|jpe?g/i.test(f.type||f.name)){toast(f.name+': só PDF ou imagem.');continue;}
-    const it={id:++seq,file:f,desc:'',st:'ia',erro:'',dados:b64(f)};
+    const it={id:++seq,file:f,desc:'',st:'ia',erro:''};it.envio=arquivoDe(it);
     fila.push(it);filaIA(it);
   }
   renderFila();
@@ -194,7 +201,7 @@ $('#anexar').addEventListener('click',async()=>{
   for(const it of pend){
     it.st='enviando';it.erro='';renderFila();
     try{
-      prot=await PB.centi.protocolo('anexar',{id:prot.Id,tipo:$('#tipo').value.trim(),descricao:it.desc,nome:it.file.name,mime:it.file.type,dados:await it.dados});
+      prot=await PB.centi.protocolo('anexar',Object.assign({id:prot.Id,tipo:$('#tipo').value.trim(),descricao:it.desc,nome:it.file.name,mime:it.file.type},await envio(it)));
       it.st='ok';renderProt();
     }catch(e){it.st='err';it.erro=e.message;}
     renderFila();

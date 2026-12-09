@@ -101,8 +101,12 @@ module.exports = async (req, res) => {
       /* lê o protocolo de novo logo antes de gravar: assim o que outra pessoa mudou nele não é desfeito */
       const ent = await carregar(id);
       const antes = (P.campo(ent, 'Documentos') || []).length;
-      const s = await post('restauth/confirmsave', P.comDocumento(ent, P.documentoNovo({ tipo, descricao, nome: a.nome, base64: a.dados })));
-      if (s.status !== 200 || (s.data && s.data.Success === false)) return send(res, 502, { message: 'O Centi recusou: ' + (msg(s) || 'HTTP ' + s.status) });
+      const obj = P.comDocumento(ent, P.documentoNovo({ tipo, descricao, nome: a.nome, base64: a.dados }));
+      /* como a tela: confirmsave só confere (pode devolver um aviso em Confirm/Message); quem grava é o save */
+      const c = await post('restauth/confirmsave', obj);
+      if (c.status !== 200 || (c.data && c.data.Success === false)) return send(res, 502, { message: 'O Centi recusou: ' + (msg(c) || 'HTTP ' + c.status) });
+      const s = await post('restauth/save', { Token: '', Object: obj });
+      if (s.status !== 200 || !s.data || s.data.Success !== true) return send(res, 502, { message: 'O Centi não gravou: ' + (msg(s) || 'HTTP ' + s.status) });
       /* confere: o documento precisa aparecer no protocolo */
       const depois = P.resumoProtocolo(await carregar(id));
       if (depois.Documentos.length <= antes) return send(res, 502, { message: 'O Centi respondeu, mas o documento não apareceu no protocolo. ' + msg(s) });

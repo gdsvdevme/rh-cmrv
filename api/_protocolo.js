@@ -5,7 +5,8 @@
    1. GET restauth/load?entity=<ModuleKey da PO002>&key=<Id do protocolo>  ->  {Entity:{State:3, Fields:[...]}}
    2. o documento novo entra no fim da lista do campo "Documentos" (State 0 = novo, ModuleKey 103017), com o arquivo
       dentro dele: IdGed = {Fields:[{Id:0},{FileName},{Data: base64 do arquivo}]}
-   3. POST restauth/confirmsave com a Entity inteira (cabeçalhos company/year/month/x-ts-ajax-request).
+   3. POST restauth/confirmsave com a Entity inteira (só confere; cabeçalhos company/year/month/x-ts-ajax-request) e depois
+      POST restauth/save com {Token:'', Object: Entity}, que é o que grava (visto no código da tela em 09/12/2026).
    Nada no protocolo muda além do documento novo: os outros campos voltam como vieram do load. */
 const crypto = require('crypto');
 

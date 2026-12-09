@@ -11,6 +11,7 @@
   site/conferencias/index.html  conferências: Determinação de eventos (recorrência e datas dos eventos lançados a cada servidor no Centi)
   site/tarefas/index.html       tarefas do RH: checklist em quadro (kanban), equipe ou privadas
   site/espelho/index.html       espelhos de ponto: carimbar (posiciona o carimbo e organiza por hierarquia) e controle de devolução
+  site/protocolo/index.html     anexar documentos a um protocolo existente do Centi (PO002), com descrição sugerida por IA; só administrador
   site/documentos/index.html    gerador de documentos: abertura de conta (e, no futuro, portarias e decretos) no papel timbrado, em Word e PDF
   dist/artifact-*.html          fragmentos para publicar como artefato
 
@@ -82,6 +83,8 @@ carimbos = mod(rd('src/carimbos.template.html')).replace('/*PB_JS*/', pbjs).repl
 documentos = mod(rd('src/documentos.template.html')).replace('/*PB_JS*/', pbjs).replace('/*EXTENSO_JS*/', rd('src/extenso.js')
     .replace('</script>', '<\\/script>')).replace('/*TIMBRADO_B64*/', base64.b64encode(open(os.path.join(root, 'src/timbrado.docx'), 'rb').read()).decode())
 
+protocolo = mod(rd('src/protocolo.template.html')).replace('/*PB_JS*/', pbjs)
+
 import urllib.parse
 fav = rd('src/favicon.svg').strip()
 favlink = '<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,' + urllib.parse.quote(fav, safe="/:=,;' ") .replace(' ', '%20') + '">'
@@ -94,7 +97,8 @@ page = lambda frag: head + frag + '\n</body></html>\n'
 # site (hospedagem comum, ex.: Vercel)
 wr('site/index.html', page(launcher.replace('/*FLOW_URL*/', 'fluxogramas/').replace('/*PESSOAL_URL*/', 'pessoal/').replace('/*PONTO_URL*/', 'ponto/')
     .replace('/*FERIAS_URL*/', 'ferias/').replace('/*LICENCA_URL*/', 'licenca-premio/').replace('/*TAREFAS_URL*/', 'tarefas/').replace('/*SENTENCAS_URL*/', 'sentencas/').replace('/*CONFERENCIAS_URL*/', 'conferencias/')
-    .replace('/*CARIMBOS_URL*/', 'espelho/').replace('/*DOCUMENTOS_URL*/', 'documentos/')))
+    .replace('/*CARIMBOS_URL*/', 'espelho/').replace('/*DOCUMENTOS_URL*/', 'documentos/').replace('/*PROTOCOLO_URL*/', 'protocolo/')))
+wr('site/protocolo/index.html', page(protocolo.replace('/*HOME_URL*/', '../')))
 wr('site/documentos/index.html', page(documentos.replace('/*HOME_URL*/', '../')))
 wr('site/espelho/index.html', page(carimbos.replace('/*HOME_URL*/', '../')))
 wr('site/ferias/index.html', page(ferias.replace('/*HOME_URL*/', '../')))
@@ -109,7 +113,7 @@ wr('site/fluxogramas/index.html', page(flow.replace('/*HOME_URL*/', '../')))
 wr('dist/artifact-launcher.html', launcher.replace('/*FLOW_URL*/', opt('--flow-url', 'fluxogramas/'))
     .replace('/*PESSOAL_URL*/', opt('--pessoal-url', 'pessoal/')).replace('/*PONTO_URL*/', opt('--ponto-url', 'ponto/'))
     .replace('/*FERIAS_URL*/', opt('--ferias-url', 'ferias/')).replace('/*LICENCA_URL*/', opt('--licenca-url', 'licenca-premio/'))
-    .replace('/*TAREFAS_URL*/', opt('--tarefas-url', 'tarefas/')).replace('/*SENTENCAS_URL*/', opt('--sentencas-url', 'sentencas/')).replace('/*CONFERENCIAS_URL*/', opt('--conferencias-url', 'conferencias/')).replace('/*CARIMBOS_URL*/', opt('--carimbos-url', 'espelho/')).replace('/*DOCUMENTOS_URL*/', opt('--documentos-url', 'documentos/')))
+    .replace('/*TAREFAS_URL*/', opt('--tarefas-url', 'tarefas/')).replace('/*SENTENCAS_URL*/', opt('--sentencas-url', 'sentencas/')).replace('/*CONFERENCIAS_URL*/', opt('--conferencias-url', 'conferencias/')).replace('/*CARIMBOS_URL*/', opt('--carimbos-url', 'espelho/')).replace('/*DOCUMENTOS_URL*/', opt('--documentos-url', 'documentos/')).replace('/*PROTOCOLO_URL*/', opt('--protocolo-url', 'protocolo/')))
 wr('dist/artifact-documentos.html', documentos.replace('/*HOME_URL*/', opt('--home-url', '../')))
 wr('dist/artifact-carimbos.html', carimbos.replace('/*HOME_URL*/', opt('--home-url', '../')))
 wr('dist/artifact-sentencas.html', sentencas.replace('/*HOME_URL*/', opt('--home-url', '../')))

@@ -168,6 +168,7 @@ const FERIAS_URL="/*FERIAS_URL*/";
 const TAREFAS_URL="/*TAREFAS_URL*/";
 const CARIMBOS_URL="/*CARIMBOS_URL*/";
 const DOCUMENTOS_URL="/*DOCUMENTOS_URL*/";
+const PROTOCOLO_URL="/*PROTOCOLO_URL*/";
 const LICENCA_URL="/*LICENCA_URL*/";
 const SENTENCAS_URL="/*SENTENCAS_URL*/";
 const CONFERENCIAS_URL="/*CONFERENCIAS_URL*/";
@@ -307,6 +308,8 @@ function render(){
     return on?`<a class="tile" style="${style}" href="${esc(t.url)}" target="_top">${inner}${foot}</a>`
              :`<div class="tile off" style="${style}">${inner}${foot}</div>`;
   });
+  /* atalho fixo, só para o administrador (não entra na lista editável do painel) */
+  if(!edit&&podeEditar()&&(!q||'anexar documentos protocolo'.includes(q))) cards.push(`<a class="tile" style="--tint:hsl(96 70% ${document.documentElement.dataset.theme==='dark'?'22%':'93%'});--ink:hsl(96 60% 32%)" href="${esc(PROTOCOLO_URL)}" target="_top"><div class="ico">${svg('file',20)}</div><div class="tx"><h3>Anexar documentos ao protocolo</h3><p>Só administrador. Envie vários arquivos: a IA escreve a descrição e o sistema anexa no protocolo do Centi (PO002).</p></div><span class="pill">Admin</span></a>`);
   if(edit) cards.push(`<button class="tile add" data-a="add" type="button"><span style="font-size:30px;line-height:1">+</span><b>Adicionar sistema</b></button>`);
   $('#grid').innerHTML=cards.join('')||'<div class="empty" style="grid-column:1/-1">Nenhum sistema encontrado.</div>';
 }

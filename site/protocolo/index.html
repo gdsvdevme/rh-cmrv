@@ -1,0 +1,766 @@
+<!doctype html>
+<!-- ARQUIVO GERADO por build.py a partir de src/. Não edite aqui: altere src/ e rode `python3 build.py`. -->
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a6b3d"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22g%22%20x1=%220%22%20y1=%220%22%20x2=%221%22%20y2=%221%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%23063d27%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%230b7a49%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width=%2264%22%20height=%2264%22%20rx=%2215%22%20fill=%22url%28%23g%29%22/%3E%3Cg%20transform=%22translate%2810%2010%29%20scale%281.83%29%22%20fill=%22none%22%20stroke=%22%23fff%22%20stroke-width=%221.8%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M3%2021h18M5%2021V8l7-4%207%204v13M9%2021v-5h6v5M9%2011h.01M12%2011h.01M15%2011h.01%22/%3E%3C/g%3E%3Crect%20x=%2214%22%20y=%2253%22%20width=%2236%22%20height=%223.5%22%20rx=%221.75%22%20fill=%22%23d4aa4a%22/%3E%3C/svg%3E"></head><body style="margin:0">
+<title>Anexar documentos ao protocolo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@500;600;700&family=Public+Sans:wght@400;500;600&display=swap">
+<style>
+/* Cores e sombras comuns a todas as páginas (o build.py injeta onde o modelo tem o marcador SHARED_CSS). Cada página mantém só as suas variáveis próprias. */
+:root{
+  --bg:#eef4f0;
+  --surface:#fff;
+  --fg:#12281d;
+  --muted:#4f665a;
+  --line:#d1ddd6;
+  --accent:#0a6b3d;
+  --accent-fg:#fff;
+  --soft:#e3efe8;
+  --hero-a:#063d27;
+  --hero-b:#0b7a49;
+  --gold:#d4aa4a;
+  --shadow:0 1px 2px rgba(6,61,39,.09),0 6px 20px rgba(6,61,39,.07);
+  --warn:#8a5a00;
+  --warn-bg:#fdf0d5;
+  --danger:#b3261e;
+  --f-display:"Libre Franklin",system-ui,sans-serif;
+  --f-body:"Public Sans",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#08130e;
+  --surface:#0f1e17;
+  --fg:#e3f1ea;
+  --muted:#90b0a0;
+  --line:#234034;
+  --accent:#52c98a;
+  --accent-fg:#04210f;
+  --soft:#15291f;
+  --hero-a:#04150d;
+  --hero-b:#0b4d31;
+  --gold:#d8b45e;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.3);
+  --warn:#f0c26a;
+  --warn-bg:#3a2d10;
+  --danger:#ff8a80;
+  color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#08130e;
+  --surface:#0f1e17;
+  --fg:#e3f1ea;
+  --muted:#90b0a0;
+  --line:#234034;
+  --accent:#52c98a;
+  --accent-fg:#04210f;
+  --soft:#15291f;
+  --hero-a:#04150d;
+  --hero-b:#0b4d31;
+  --gold:#d8b45e;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.3);
+  --warn:#f0c26a;
+  --warn-bg:#3a2d10;
+  --danger:#ff8a80;
+  color-scheme:dark;}
+
+:root{--ok:#0a6b3d;--ok-bg:#dff3e7;--danger-bg:#fbe3e0;--warn:#8a5a00;--warn-bg:#fdf1d8}
+:root[data-theme="dark"]{--ok:#52c98a;--ok-bg:#12382a;--danger-bg:#3d1a17;--warn:#f0c060;--warn-bg:#3a2c0e}
+/* ===== visual moderno (compartilhado) ===== */
+body{background:radial-gradient(1100px 520px at 85% -120px,color-mix(in srgb,var(--accent) 12%,transparent),transparent 70%),var(--bg);background-attachment:fixed}
+.hero{border-radius:0 0 32px 32px;padding-bottom:clamp(48px,7vw,72px)!important;background:radial-gradient(600px 300px at 12% 0,rgba(255,255,255,.12),transparent 70%),linear-gradient(135deg,var(--hero-a),var(--hero-b));position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;left:-80px;bottom:-120px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(212,170,74,.28),transparent 70%);pointer-events:none}
+.hero>.inner{position:relative;z-index:1}
+.themebtn{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:99px!important;padding:8px 14px!important;transition:background .15s,transform .15s}
+.themebtn:hover{transform:translateY(-1px)}
+.hero .home{border-radius:99px!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.hello{margin:0 0 6px;font-family:var(--f-display);font-weight:600;font-size:clamp(1rem,2.4vw,1.2rem);display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 10px;border-radius:99px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;opacity:1!important;animation:rise .5s both}
+.hello .wave{display:inline-block;transform-origin:70% 70%;animation:wave 2.2s .6s 1}
+.hero h1{letter-spacing:-.02em;font-weight:700}
+.btn{border-radius:99px!important;transition:transform .15s,border-color .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.sm{border-radius:99px!important}
+.card,.panel{border-radius:20px!important;transition:box-shadow .2s,border-color .2s}
+.card:hover,.panel:hover{box-shadow:0 14px 34px rgba(6,61,39,.12)}
+input,select,textarea{border-radius:12px}
+.pill,.chip,.tag{border-radius:99px}
+.modal{border-radius:22px!important}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes wave{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(16deg)}20%,40%{transform:rotate(-10deg)}50%{transform:rotate(8deg)}}
+@media (prefers-reduced-motion:reduce){.hello,.hello .wave{animation:none}.btn:hover,.themebtn:hover{transform:none}}
+@media print{.hello{display:none}}
+/* o conteúdo que sobe sobre o cabeçalho precisa ficar acima dele */
+.hero~main,.hero~.wrap,.stats,.layout,.grid{position:relative;z-index:2}
+/* cabeçalho compacto nas telas internas (o painel inicial mantém o grande) */
+.hero{padding-block:14px 44px!important;border-radius:0 0 26px 26px}
+.hero .top{margin-bottom:10px!important}
+.hero .goldrule{display:none}
+.hello{margin:0 0 4px;font-size:.92rem;padding:3px 12px 3px 8px}
+.hero h1{font-size:clamp(1.35rem,3.4vw,1.8rem)!important;line-height:1.15}
+.hero p:not(.hello){margin-top:4px!important;font-size:.92rem}
+.hero::before{width:220px;height:220px;bottom:-110px}
+
+:root{--card:var(--surface)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:10px;padding:9px 13px;cursor:pointer;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:6px;font-family:inherit}
+.btn:hover{border-color:var(--accent)}.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}.btn:disabled{opacity:.55;cursor:not-allowed}
+.item .btn{padding:4px 9px;font-size:12.5px;border-radius:8px}
+.hero{background:linear-gradient(135deg,var(--hero-a),var(--hero-b));color:#fff;padding-block:22px 40px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.home{color:#fff;text-decoration:none;font-weight:600;font-size:13.5px;display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.28)}
+.home:hover,.themebtn:hover{background:rgba(255,255,255,.22)}
+.themebtn{margin-left:auto;display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;border-radius:10px;
+  padding:8px 12px;font-weight:600;font-size:13.5px;cursor:pointer}
+.goldrule{width:56px;height:4px;background:var(--gold);border-radius:2px;margin:0 0 14px}
+.hero h1{font-size:clamp(1.6rem,4.4vw,2.4rem);line-height:1.12}
+.hero p{margin:8px 0 0;opacity:.85}
+.hero h1{margin:0;font-family:var(--f-head,inherit)}
+.wrap{padding:0 18px}.inner{max-width:1050px;margin:0 auto}
+main.wrap{padding-bottom:60px}
+.panel{background:var(--card,#fff);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:16px}
+.panel h2{margin:0 0 12px;font:600 16px 'Libre Franklin',system-ui,sans-serif;display:flex;gap:8px;align-items:center}
+.panel h2 .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent,#0a6b3d);color:#fff;font-size:13px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input[type=text],input[type=number],input:not([type]),select{font:inherit;background:var(--surface);padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg,#fff);color:inherit}
+.muted{color:var(--muted)}
+.prot{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 18px;margin-top:12px;font-size:14px}
+.prot div b{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600}
+.prot .obs{grid-column:1/-1;white-space:pre-line}
+.docs{margin:12px 0 0;padding:0;list-style:none;font-size:13.5px}
+.docs li{padding:6px 0;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:space-between}
+.drop{display:grid;place-items:center;text-align:center;gap:4px;border:2px dashed var(--line);border-radius:12px;padding:22px;cursor:pointer}
+.drop.on{border-color:var(--accent,#0a6b3d);background:var(--ok-bg)}
+.fila{display:grid;gap:10px;margin-top:12px}
+.item{display:grid;grid-template-columns:1fr auto;gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.item .nome{font-size:13px;color:var(--muted);word-break:break-all}
+.item .desc{width:100%;box-sizing:border-box;text-transform:uppercase;font-weight:600}
+.item .acoes{display:flex;gap:6px;align-items:flex-start}
+.st{font-size:12.5px;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.st.ia{background:var(--warn-bg);color:var(--warn)}.st.ok{background:var(--ok-bg);color:var(--ok)}.st.err{background:var(--danger-bg);color:#b3261e}
+.st.pronto{background:var(--soft);color:var(--muted)}
+.barra{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:14px;flex-wrap:wrap}
+.aviso{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+.bloq{max-width:560px;margin:40px auto;text-align:center}
+</style>
+
+<header class="hero wrap"><div class="inner">
+  <div class="top"><a class="home" href="../" target="_top"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>Sistema Interno do RH</a>
+  <button class="themebtn" id="themeBtn" type="button"></button></div>
+  <div class="goldrule"></div>
+  <h1>Anexar documentos ao protocolo</h1>
+  <p>Câmara Municipal de Rio Verde/GO · envie vários arquivos de uma vez: a IA escreve a descrição e o sistema anexa no protocolo do Centi (PO002)</p>
+</div></header>
+
+<main class="wrap"><div class="inner">
+<div id="bloq" class="panel bloq" hidden></div>
+<div id="tela" hidden>
+  <section class="panel">
+    <h2><span class="n">1</span>Protocolo</h2>
+    <form class="row" id="fBusca">
+      <input id="pNum" inputmode="numeric" placeholder="Número (ex.: 2059)" aria-label="Número do protocolo" style="width:170px" autocomplete="off">
+      <span class="muted">/</span>
+      <input id="pAno" type="number" min="2000" max="2100" aria-label="Ano do protocolo" style="width:96px">
+      <button class="btn primary" id="pBtn" type="submit">Abrir protocolo</button>
+    </form>
+    <p class="aviso">Só anexa em protocolo que já existe. Nenhum protocolo novo é criado e nada mais nele é alterado.</p>
+    <div id="pInfo"></div>
+  </section>
+
+  <section class="panel" id="secDocs" hidden>
+    <h2><span class="n">2</span>Documentos para anexar</h2>
+    <div class="row" style="margin-bottom:10px">
+      <label class="muted" for="tipo">Tipo</label>
+      <input id="tipo" type="number" min="1" style="width:90px" value="193" aria-label="Código do tipo de documento">
+      <span id="tipoNome" class="muted">DOCUMENTAÇÃO</span>
+    </div>
+    <label class="drop" id="drop" for="arqs"><b>Escolher ou arrastar os arquivos</b>
+      <span class="muted">PDF ou imagem, até 3 MB cada. A IA lê cada um e sugere a descrição; confira e corrija se quiser.</span></label>
+    <input type="file" id="arqs" multiple accept="application/pdf,image/png,image/jpeg" hidden>
+    <div class="fila" id="fila"></div>
+    <div class="barra" id="barra" hidden>
+      <span class="muted" id="resumo"></span>
+      <button class="btn primary" id="anexar" type="button">Anexar no protocolo</button>
+    </div>
+  </section>
+</div>
+</div></main>
+
+<script>
+/* =====================================================================
+   PocketBase: armazenamento no servidor (substitui o localStorage)
+   Expõe PB.connect(), que devolve um objeto "dbh" com a mesma forma
+   usada pelo restante do sistema: dbh.doc('a/b').get/set/delete e
+   dbh.collection('versoes').orderBy('at','desc').limit(n).get()
+   ===================================================================== */
+const PB=(function(){
+  const URL_BASE='https://pb.devgabriel.app.br'.replace(/\/+$/,'');
+  const CENTI_BASE=''.replace(/\/+$/,'');   // vazio = mesmo endereço do site (funções em /api)
+  const AUTH_KEY='rhcrv-pb-auth';
+  let token='',email='',col='rhcmrv_users',loginP=null;
+  let cs=null;   // sessão do Centi: {user,nome,token,refreshToken}
+
+  /* só vale a sessão que tem o acesso do Centi junto e a marca de admin; sessões antigas (login simples ou sem a marca) pedem novo login */
+  function readAuth(){try{const a=JSON.parse(localStorage.getItem(AUTH_KEY)||'null');if(a&&a.token&&a.centi&&a.centi.token&&typeof a.centi.admin==='boolean'){token=a.token;email=a.email||'';col=a.col||'rhcmrv_users';cs=a.centi;}}catch(e){}}
+  function saveAuth(){try{localStorage.setItem(AUTH_KEY,JSON.stringify({token,email,col,centi:cs}));}catch(e){}}
+  function clearAuth(){token='';email='';col='rhcmrv_users';cs=null;try{localStorage.removeItem(AUTH_KEY);}catch(e){}}
+
+  async function raw(method,path,body){
+    const h={};
+    if(body!==undefined) h['Content-Type']='application/json';
+    if(token) h.Authorization=token;
+    const r=await fetch(URL_BASE+path,{method,headers:h,body:body===undefined?undefined:JSON.stringify(body)});
+    if(r.status===204) return null;
+    let j=null; try{j=await r.json();}catch(e){}
+    if(!r.ok){const err=new Error((j&&j.message)||('HTTP '+r.status));err.status=r.status;throw err;}
+    return j;
+  }
+  async function api(method,path,body){
+    try{return await raw(method,path,body);}
+    catch(e){
+      if(e.status===401||e.status===403){
+        clearAuth();
+        if(await login('Sua sessão expirou. Entre novamente para continuar.')) return raw(method,path,body);
+      }
+      throw e;
+    }
+  }
+
+  /* ---------- login ---------- */
+  const IC={
+    user:'<path d="M20 21a8 8 0 10-16 0"/><circle cx="12" cy="8" r="4"/>',
+    lock:'<rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 018 0v3"/>',
+    eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    eyeoff:'<path d="M3 3l18 18M10.6 5.1A10.7 10.7 0 0112 5c6.4 0 10 7 10 7a17 17 0 01-3.2 4.2M6.6 6.6A17 17 0 002 12s3.6 7 10 7a10.4 10.4 0 004.4-1M9.9 9.9a3 3 0 004.2 4.2"/>',
+    alert:'<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/>',
+    out:'<path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/>',
+    bank:'<path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>'
+  };
+  const ico=(k,n)=>'<svg width="'+(n||18)+'" height="'+(n||18)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[k]+'</svg>';
+  const LOGIN_CSS=
+    '.pbl{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;'+
+      'background:radial-gradient(1100px 600px at 50% -10%,#118a50 0%,rgba(17,138,80,0) 60%),linear-gradient(160deg,#0b5f38 0%,#073d25 60%,#052a1a 100%);font-family:var(--f-body,"Public Sans",system-ui,sans-serif)}'+
+    '.pbl::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.035) 0 2px,transparent 2px 26px);pointer-events:none}'+
+    '.pbl-card{position:relative;width:100%;max-width:410px;background:#fff;color:#12281d;border-radius:22px;padding:38px 32px 26px;box-shadow:0 34px 90px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.08);animation:pblin .35s ease-out both}'+
+    '@keyframes pblin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.pbl-card{animation:none}}'+
+    '.pbl-card::before{content:"";position:absolute;left:32px;top:0;width:58px;height:5px;background:#e3a93a;border-radius:0 0 5px 5px}'+
+    '.pbl-logo{width:56px;height:56px;border-radius:16px;background:linear-gradient(145deg,#0f7a47,#0a5a35);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(10,107,61,.35);margin-bottom:18px}'+
+    '.pbl-org{margin:0 0 4px;font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#4f665a}'+
+    '.pbl-card h2{margin:0 0 6px;font-family:var(--f-display,"Libre Franklin",system-ui,sans-serif);font-size:1.55rem;line-height:1.15;color:#0b2a1b}'+
+    '.pbl-sub{margin:0 0 22px;color:#4f665a;font-size:14px;line-height:1.45}'+
+    '.pbl-f{display:block;margin-bottom:14px}.pbl-f>span{display:block;font-size:12.5px;font-weight:700;color:#2c4a3b;margin-bottom:6px}'+
+    '.pbl-in{position:relative;display:flex;align-items:center}.pbl-in>svg{position:absolute;left:14px;color:#6c8578;pointer-events:none}'+
+    '.pbl-in input{width:100%;box-sizing:border-box;height:48px;padding:0 44px 0 42px;border:1.5px solid #cbd9d0;border-radius:12px;background:#f8fbf9;color:#12281d;font:inherit;font-size:16px;outline:none;transition:border-color .15s,box-shadow .15s,background .15s}'+
+    '.pbl-in input::placeholder{color:#9bb0a4}.pbl-in input:hover{border-color:#a9c0b2}'+
+    '.pbl-in input:focus{border-color:#0a6b3d;background:#fff;box-shadow:0 0 0 4px rgba(10,107,61,.16)}'+
+    '.pbl-eye{position:absolute;right:6px;width:36px;height:36px;border:0;border-radius:9px;background:transparent;color:#6c8578;cursor:pointer;display:flex;align-items:center;justify-content:center}'+
+    '.pbl-eye:hover{background:#e8f1ec;color:#0a6b3d}.pbl-eye:focus-visible{outline:2px solid #0a6b3d}'+
+    '.pbl-err{display:flex;gap:8px;align-items:flex-start;margin:2px 0 14px;padding:10px 12px;border-radius:10px;background:#fdecea;border:1px solid #f3c1bb;color:#9b2c1f;font-size:13.5px;line-height:1.35}'+
+    '.pbl-err:empty{display:none}.pbl-err svg{flex:none;margin-top:1px}.pbl-err.info{background:#eef6f1;border-color:#cfe3d7;color:#2c4a3b}'+
+    '.pbl-go{width:100%;height:50px;border:0;border-radius:13px;background:linear-gradient(180deg,#0f7a47,#0a6b3d);color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 10px 22px rgba(10,107,61,.32);transition:transform .1s,box-shadow .15s,filter .15s}'+
+    '.pbl-go:hover{filter:brightness(1.06)}.pbl-go:active{transform:translateY(1px);box-shadow:0 6px 14px rgba(10,107,61,.3)}.pbl-go:focus-visible{outline:3px solid #e3a93a;outline-offset:2px}'+
+    '.pbl-go[disabled]{opacity:.8;cursor:progress}.pbl-sp{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:pblsp .7s linear infinite}@keyframes pblsp{to{transform:rotate(360deg)}}'+
+    '.pbl-foot{margin:18px 0 0;display:flex;gap:7px;align-items:flex-start;color:#6c8578;font-size:12.3px;line-height:1.4}.pbl-foot svg{flex:none;margin-top:1px}'+
+    '@media (max-width:440px){.pbl{padding:14px;align-items:flex-start}.pbl-card{padding:32px 22px 22px;margin-top:6vh}.pbl-card::before{left:22px}}';
+  function loginCss(){
+    if(document.getElementById('pbl-css')) return;
+    const st=document.createElement('style');st.id='pbl-css';st.textContent=LOGIN_CSS;document.head.appendChild(st);
+  }
+  function login(msg){
+    if(loginP) return loginP;
+    loginP=new Promise(resolve=>{
+      loginCss();
+      const wrap=document.createElement('div');wrap.className='pbl';
+      wrap.innerHTML=
+        '<form class="pbl-card" autocomplete="on" novalidate>'+
+        '<div class="pbl-logo">'+ico('bank',28)+'</div>'+
+        '<p class="pbl-org">Câmara Municipal de Rio Verde/GO</p>'+
+        '<h2>Sistema Interno do RH</h2>'+
+        '<p class="pbl-sub">Entre com o mesmo usuário e senha que você usa no Centi.</p>'+
+        '<label class="pbl-f"><span>Usuário</span><div class="pbl-in">'+ico('user')+'<input name="e" type="text" required autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" placeholder="ex.: nome.sobrenome"></div></label>'+
+        '<label class="pbl-f"><span>Senha</span><div class="pbl-in">'+ico('lock')+'<input name="p" type="password" required autocomplete="current-password" placeholder="Sua senha do Centi"><button type="button" class="pbl-eye" data-eye aria-label="Mostrar a senha" aria-pressed="false">'+ico('eye')+'</button></div></label>'+
+        '<div class="pbl-err" data-err role="alert" aria-live="polite"></div>'+
+        '<button type="submit" class="pbl-go"><span>Entrar</span></button>'+
+        '<p class="pbl-foot">'+ico('lock',14)+'<span>A senha é conferida no Centi e não fica guardada neste sistema.</span></p></form>';
+      document.body.appendChild(wrap);
+      const f=wrap.querySelector('form'),err=wrap.querySelector('[data-err]'),go=wrap.querySelector('.pbl-go'),eye=wrap.querySelector('[data-eye]');
+      const erro=(t,info)=>{err.className='pbl-err'+(info?' info':'');err.innerHTML=t?ico('alert',16)+'<span></span>':'';if(t) err.lastChild.textContent=t;};
+      const ocupado=on=>{go.disabled=on;go.innerHTML=on?'<i class="pbl-sp"></i><span>Entrando…</span>':'<span>Entrar</span>';};
+      if(msg) erro(msg,true);
+      const done=ok=>{wrap.remove();loginP=null;resolve(ok);};
+      f.e.focus();
+      eye.addEventListener('click',()=>{const ver=f.p.type==='password';f.p.type=ver?'text':'password';eye.setAttribute('aria-pressed',ver);eye.setAttribute('aria-label',ver?'Ocultar a senha':'Mostrar a senha');eye.innerHTML=ico(ver?'eyeoff':'eye');f.p.focus();});
+      f.addEventListener('submit',async ev=>{
+        ev.preventDefault();
+        if(!f.e.value.trim()||!f.p.value){erro('Informe o usuário e a senha do Centi.');(f.e.value.trim()?f.p:f.e).focus();return;}
+        erro('');ocupado(true);
+        try{
+          const r=await fetch(CENTI_BASE+'/api/centi-login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user:f.e.value.trim(),pass:f.p.value})});
+          let j=null; try{j=await r.json();}catch(e){}
+          if(!r.ok){erro((j&&j.message)||('Não foi possível entrar (HTTP '+r.status+').'));ocupado(false);f.p.select();return;}
+          token=j.pb.token; col='rhcmrv_users'; email=j.centi.user; cs=j.centi; saveAuth(); done(true);
+        }catch(e){erro('Não foi possível entrar: '+e.message);ocupado(false);}
+      });
+    });
+    return loginP;
+  }
+
+  /* ---------- sair ---------- */
+  /* botão "Sair" ao lado do botão de tema (ou no rodapé do menu dos Fluxogramas); só existe com sessão do Centi aberta */
+  function logout(){clearAuth();location.reload();}
+  function mountLogout(){
+    if(!cs||!document.body||document.getElementById('pb-logout')) return;
+    const nome=(cs.nome||cs.user||'').split(' ')[0];
+    const mk=(cls,html)=>{const b=document.createElement('button');b.type='button';b.id='pb-logout';b.className=cls;b.title='Sair ('+cs.user+')';b.setAttribute('aria-label','Sair do sistema ('+cs.user+')');b.innerHTML=html;b.addEventListener('click',logout);return b;};
+    const t=document.getElementById('themeBtn'),h=document.querySelector('.side-foot .homelink');
+    if(t&&t.parentNode){const b=mk(t.className,ico('out',16)+'Sair');b.style.marginLeft='0';t.insertAdjacentElement('afterend',b);t.style.marginLeft='auto';}
+    else if(h&&h.parentNode){const b=mk(h.className,ico('out',14)+'Sair'+(nome?' ('+nome.charAt(0).toUpperCase()+nome.slice(1).toLowerCase()+')':''));b.style.cssText='border:0;cursor:pointer;font:inherit;font-weight:600;font-size:13px;width:calc(100% + 20px);text-align:left;color:inherit';h.insertAdjacentElement('afterend',b);}
+  }
+  /* as páginas montam o cabeçalho em momentos diferentes: tenta de novo quando o DOM muda */
+  function vigiarLogout(){
+    mountLogout();
+    try{const ob=new MutationObserver(()=>{if(!cs){ob.disconnect();return;}if(!document.getElementById('pb-logout')) mountLogout();});ob.observe(document.body,{childList:true,subtree:true});}catch(e){}
+  }
+
+  /* ---------- documentos ---------- */
+  const ids={};   // cache de id de registro por caminho
+  const esc=s=>String(s).replace(/\\/g,'\\\\').replace(/"/g,'\\"');
+  const spec=path=>{
+    const i=path.indexOf('/'),col=path.slice(0,i),id=path.slice(i+1);
+    return col==='versoes'?{c:'rhcmrv_versoes',f:'vid',k:id}:{c:'rhcmrv_docs',f:'key',k:path};
+  };
+  async function find(path){
+    const s=spec(path);
+    const q='?perPage=1&filter='+encodeURIComponent(s.f+'="'+esc(s.k)+'"');
+    const r=await api('GET','/api/collections/'+s.c+'/records'+q);
+    const rec=r.items&&r.items[0];
+    if(rec) ids[path]=rec.id; else delete ids[path];
+    return rec||null;
+  }
+  const payload=(s,data)=>s.c==='rhcmrv_versoes'?Object.assign({vid:s.k},data):{key:s.k,data};
+  const unwrap=(s,rec)=>s.c==='rhcmrv_versoes'?{at:rec.at,label:rec.label,json:rec.json}:rec.data;
+
+  function doc(path){
+    const s=spec(path);
+    return {
+      async get(){const rec=await find(path);return {exists:!!rec,id:s.k,data:()=>rec?unwrap(s,rec):undefined};},
+      async set(data){
+        if(!ids[path]) await find(path);
+        if(ids[path]) await api('PATCH','/api/collections/'+s.c+'/records/'+ids[path],payload(s,data));
+        else{const r=await api('POST','/api/collections/'+s.c+'/records',payload(s,data));ids[path]=r.id;}
+      },
+      async delete(){
+        if(!ids[path]) await find(path);
+        if(ids[path]){await api('DELETE','/api/collections/'+s.c+'/records/'+ids[path]);delete ids[path];}
+      }
+    };
+  }
+  function collection(name){
+    const q={sort:'',n:30};
+    const api_={
+      orderBy(f,dir){q.sort=(dir==='desc'?'-':'')+f;return api_;},
+      limit(n){q.n=n;return api_;},
+      async get(){
+        const r=await api('GET','/api/collections/rhcmrv_'+name+'/records?perPage='+q.n+(q.sort?'&sort='+encodeURIComponent(q.sort):''));
+        return {docs:r.items.map(rec=>({id:rec.vid,data:()=>({at:rec.at,label:rec.label,json:rec.json})}))};
+      }
+    };
+    return api_;
+  }
+
+  /* ---------- tarefas (coleção rhcmrv_tarefas; as regras do servidor mostram só as compartilhadas e as do próprio dono) ---------- */
+  const TAREFAS='/api/collections/rhcmrv_tarefas/records';
+  const userId=()=>{try{const b=token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(decodeURIComponent(escape(atob(b+'='.repeat((4-b.length%4)%4))))).id||'';}catch(e){return '';}};
+  async function todas(filtro){
+    let page=1,out=[];
+    for(;;){
+      const r=await api('GET',TAREFAS+'?perPage=200&page='+page+'&sort=-criada_em'+(filtro?'&filter='+encodeURIComponent(filtro):''));
+      out=out.concat(r.items||[]);
+      if(!r.totalPages||page>=r.totalPages) return out;
+      page++;
+    }
+  }
+  /* tempo real do PocketBase (SSE): cada evento só chega se as regras do servidor deixam esta conta ver a tarefa (privadas de outros não chegam) */
+  function ouvirTarefas(cb){
+    let es=null,parado=false;
+    const abrir=()=>{
+      if(parado||typeof EventSource==='undefined') return;
+      es=new EventSource(URL_BASE+'/api/realtime');
+      es.addEventListener('PB_CONNECT',async ev=>{
+        try{
+          const id=(JSON.parse(ev.data||'{}').clientId)||ev.lastEventId;
+          await fetch(URL_BASE+'/api/realtime',{method:'POST',headers:{'Content-Type':'application/json',Authorization:token},body:JSON.stringify({clientId:id,subscriptions:['rhcmrv_tarefas']})});
+        }catch(e){}
+      });
+      es.addEventListener('rhcmrv_tarefas',ev=>{try{cb(JSON.parse(ev.data));}catch(e){}});
+      es.onerror=()=>{};   // o navegador reconecta sozinho e o PB_CONNECT assina de novo
+    };
+    abrir();
+    return ()=>{parado=true;if(es) es.close();};
+  }
+  const tarefas={
+    listen:ouvirTarefas,
+    list:todas,
+    create:d=>api('POST',TAREFAS,Object.assign({dono:userId()},d)),
+    update:(id,d)=>api('PATCH',TAREFAS+'/'+id,d),
+    remove:id=>api('DELETE',TAREFAS+'/'+id)
+  };
+
+  /* ---------- API do Centi (pelo servidor do sistema, com o acesso da própria pessoa) ---------- */
+  /* Sessão do Centi inválida (token vencido sem renovação, sessão apagada ou outro login): pede o login de novo, com aviso, e repete
+     a consulta uma vez. O erro só chega à tela se o login for refeito e a consulta ainda assim falhar. */
+  function erroSessao(){const e=new Error('Sem sessão do Centi. Entre novamente.');e.status=401;return e;}
+  async function comSessao(fn){
+    try{if(!cs) throw erroSessao();return await fn();}
+    catch(e){
+      if(e.status!==401) throw e;
+      clearAuth();
+      if(!(await login('Sua sessão do Centi expirou. Entre novamente para continuar.'))) throw e;
+      const b=document.getElementById('pb-logout');if(b) b.remove();vigiarLogout();   // o botão Sair passa a mostrar o usuário novo
+      return fn();
+    }
+  }
+  const centiCall=(path,body)=>comSessao(()=>centiCallUma(path,body));
+  const protocoloCall=body=>comSessao(()=>centiCallUma(null,body,'/api/protocolo'));
+  const centiPdf=(path,mes,ano,funcionario)=>comSessao(()=>centiPdfUma(path,mes,ano,funcionario));
+  async function centiCallUma(path,body,rota){
+    if(!cs) throw erroSessao();
+    const r=await fetch(CENTI_BASE+(rota||'/api/centi'),{method:'POST',
+      headers:{'Content-Type':'application/json','x-centi-user':cs.user,'x-centi-token':cs.token,'x-centi-refresh':cs.refreshToken||''},
+      body:JSON.stringify(rota?body:{path,body})});
+    const nt=r.headers.get('x-centi-token'),nr=r.headers.get('x-centi-refresh');
+    if(nt){cs.token=nt;if(nr)cs.refreshToken=nr;saveAuth();}   // o Centi renova o token sozinho
+    let j=null; try{j=await r.json();}catch(e){}
+    if(!r.ok){
+      if(r.status===401){clearAuth();}
+      const err=new Error((j&&j.message)||('Centi: HTTP '+r.status));err.status=r.status;throw err;
+    }
+    return j;
+  }
+  /* consulta que o Centi entrega em PDF: a função devolve o gzip dele e o navegador abre */
+  async function centiPdfUma(path,mes,ano,funcionario){
+    if(!cs) throw erroSessao();
+    const r=await fetch(CENTI_BASE+'/api/centi',{method:'POST',
+      headers:{'Content-Type':'application/json','x-centi-user':cs.user,'x-centi-token':cs.token,'x-centi-refresh':cs.refreshToken||''},
+      body:JSON.stringify({path,body:{mes,ano,funcionario:funcionario||''}})});
+    const nt=r.headers.get('x-centi-token'),nr=r.headers.get('x-centi-refresh');
+    if(nt){cs.token=nt;if(nr)cs.refreshToken=nr;saveAuth();}
+    if(!r.ok){
+      let j=null; try{j=await r.json();}catch(e){}
+      if(r.status===401){clearAuth();}
+      const err=new Error((j&&j.message)||('Centi: HTTP '+r.status));err.status=r.status;throw err;
+    }
+    if(typeof DecompressionStream==='undefined') throw new Error('Este navegador não consegue abrir o arquivo do Centi. Use um navegador mais recente.');
+    return new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+  }
+  /* PB.centi.search('SFuncionario',[{FieldName:'Nome',Operation:6,Value:'%ana%'}]) -> {Data:[...],Count}
+     (Operation 6 = contém; a tela de consulta do Centi exige ao menos um filtro com valor) */
+  const centi={
+    get user(){return cs?cs.user:'';},
+    get nome(){return cs?(cs.nome||cs.user):'';},
+    get admin(){return !!(cs&&cs.admin);},   // administrador do sistema (edita o painel dos mini sistemas)
+    /* Cubo funcionário (FP051) do Centi na referência mes/ano -> {Data:[{MATRICULA,NOMEFUNC,CARGO,HIERARQUIA,...}],Total}; só ativos */
+    /* Ficha financeira (FP024) da matrícula no mês/ano -> {Fichas:[{Folha,Mes,Ano,TotalProventos,TotalDescontos,LiquidoReceber,Eventos:[...]}]}; não é guardada */
+    ficha(matricula,mes,ano){return centiCall('ficha-financeira',{matricula,mes,ano});},
+    /* Férias: ativos (FP051) + gozos de férias (FP273) -> {Pessoas:[...],Gozos:[{MATRICULA,DTAQUIINI,DTAQUIFIN,SALDO,GOZOINICIAL,GOZOFINAL,...}]} */
+    ferias(mes,ano){return centiCall('ferias',{mes,ano});},
+    /* dia='ultimo': quem estava ativo no último dia da referência (admitidos no meio do mês); padrão: dia 1º */
+    cubo(mes,ano,dia){return centiCall('cubo-funcionario',{mes,ano,dia});},
+    /* Conferência de eventos: lançamentos (FP001 > Eventos) dos servidores do lote (até 60 Ids) que valem para o mês -> {Linhas:[{Servidor,Id,Evento,Codigo,Recorrencia,Inicio,Fim,Valor,Lancamento}],Truncados:[Id]} */
+    /* Conferência de remuneração: fichas (FP024) das matrículas (até 40) no mês e no anterior -> {Servidores:{mat:{Atual:[ficha],Anterior:[ficha]}},Anterior:{mes,ano}}; ficha={Folha,Prov,Desc,Liq,Eventos:[{Id,Nome,P,D}]} */
+    conferenciaRemuneracao(matriculas,mes,ano){return centiCall('conferencia-remuneracao',{matriculas,mes,ano});},
+    conferenciaEventos(ids,mes,ano){return centiCall('conferencia-eventos',{ids,mes,ano});},
+    /* Licença-prêmio: quadro de ativos (Cubo funcionário reduzido, FP245) -> {Pessoas:[{MATRICULA,NOME,SITUACAO,TIPOADMISSAO,DATAADMISSAO,LOTACAO,CARGO,TIPOAFASTAMENTO,DATAAFASTAMENTO}]} */
+    licencaQuadro(mes,ano){return centiCall('licenca-quadro',{mes,ano});},
+    /* Espelho de ponto (FP170) do órgão inteiro na referência mes/ano -> Uint8Array com o PDF (o Centi leva de 25 s a 1 min) */
+    espelho(mes,ano,funcionario){return centiPdf('espelho-ponto',mes,ano,funcionario);},
+    /* Relação de afastamentos (FP071), de 1990 até o fim da referência -> Uint8Array com o PDF; com o Id do servidor traz só ele */
+    afastamentosPdf(mes,ano,funcionario){return centiPdf('afastamentos-pdf',mes,ano,funcionario);},
+    /* Busca de servidor por nome (3+ letras) ou matrícula -> {Data:[{Id,Matricula,Nome,DataAdmissao,Situacao,TipoAdm,Cargo,Lotacao}]} (até 50) */
+    /* CPF, nascimento, identidade e endereço de UM servidor (FP001 + DM017), pelo Id da busca -> {Nome,Cpf,DataNascimento,Identidade,Endereco}; nada é guardado */
+    servidorDados(id){return centiCall('servidor-dados',{id});},
+    licencaBusca(termo){return centiCall('licenca-busca',{termo});},
+    /* Anexar documentos a um protocolo existente (PO002), só administrador: acao = buscar|tipo|descrever|anexar (ver api/protocolo.js) */
+    protocolo(acao,dados){return protocoloCall(Object.assign({acao},dados||{}));},
+    /* Converte um .docx (Blob) em PDF/A-2u no serviço pdfa -> Blob application/pdf */
+    async pdfa(blob){
+      if(!cs) throw erroSessao();
+      const b=new Uint8Array(await blob.arrayBuffer());let bin='';
+      for(let i=0;i<b.length;i+=8192) bin+=String.fromCharCode.apply(null,b.subarray(i,i+8192));
+      const r=await fetch(CENTI_BASE+'/api/pdfa',{method:'POST',headers:{'Content-Type':'application/json','x-centi-user':cs.user,'x-centi-token':cs.token,'x-centi-refresh':cs.refreshToken||''},body:JSON.stringify({docx:btoa(bin)})});
+      const nt=r.headers.get('x-centi-token'),nr=r.headers.get('x-centi-refresh');
+      if(nt){cs.token=nt;if(nr)cs.refreshToken=nr;saveAuth();}
+      if(!r.ok){let j=null;try{j=await r.json();}catch(e){}if(r.status===401) clearAuth();const err=new Error((j&&j.message)||('PDF/A: HTTP '+r.status));err.status=r.status;throw err;}
+      return r.blob();
+    },
+    search(entity,filters,start,depth){
+      return centiCall('restauth/searchentity',{Depth:depth||50,Entity:entity,Start:start==null?1:start,
+        Filters:(filters||[]).map(f=>Object.assign({List:false,TypeFilter:0,between:''},f))});
+    }
+  };
+
+  /* ---------- conexão ---------- */
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  async function alive(){
+    for(let i=0;i<3;i++){
+      const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);
+      try{const r=await fetch(URL_BASE+'/api/health',{cache:'no-store',signal:ac.signal});clearTimeout(t);if(r.ok) return true;}catch(e){clearTimeout(t);}
+      if(i<2) await sleep(1500);
+    }
+    return false;
+  }
+  const box='position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.5)';
+  const card='width:100%;max-width:380px;background:var(--surface,#fff);color:var(--fg,#12281d);border:1px solid var(--line,#d1ddd6);border-radius:12px;padding:22px;box-shadow:0 10px 40px rgba(0,0,0,.3);font:15px/1.45 system-ui,sans-serif';
+  const bt='padding:9px 14px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer;';
+  /* servidor fora do ar: pergunta antes de seguir, para não trabalhar sem querer só neste navegador */
+  function offlineDialog(){
+    return new Promise(resolve=>{
+      const w=document.createElement('div');w.style.cssText=box;
+      w.innerHTML='<div role="alertdialog" aria-modal="true" style="'+card+'"><h3 style="margin:0 0 6px;font-size:18px">Sem conexão com o servidor</h3>'+
+        '<p style="margin:0 0 14px;color:var(--muted,#4f665a);font-size:13.5px">Não foi possível falar com o servidor dos dados. Verifique a internet e tente de novo. Se continuar só neste navegador, o que você fizer <b>não será salvo no servidor</b> e não aparecerá em outros computadores.</p>'+
+        '<div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button type="button" data-loc style="'+bt+'border:1px solid var(--line,#d1ddd6);background:transparent;color:inherit">Usar só neste navegador</button>'+
+        '<button type="button" data-retry style="'+bt+'border:0;background:var(--accent,#0a6b3d);color:var(--accent-fg,#fff)">Tentar novamente</button></div></div>';
+      document.body.appendChild(w);
+      const done=v=>{w.remove();resolve(v);};
+      w.querySelector('[data-retry]').addEventListener('click',()=>done(true));
+      w.querySelector('[data-loc]').addEventListener('click',()=>done(false));
+      w.querySelector('[data-retry]').focus();
+    });
+  }
+  function markLocal(){
+    if(document.getElementById('pb-local')) return;
+    const b=document.createElement('div');b.id='pb-local';
+    b.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99998;background:#8a5a00;color:#fff;padding:8px 14px;font:13.5px/1.35 system-ui,sans-serif;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center';
+    b.innerHTML='<span>Modo local: os dados ficam só neste navegador e <b>não são salvos no servidor</b>.</span><button type="button" style="border:1px solid #fff;background:transparent;color:#fff;border-radius:7px;padding:3px 10px;font:inherit;font-weight:600;cursor:pointer">Reconectar</button>';
+    b.querySelector('button').addEventListener('click',()=>location.reload());
+    document.body.appendChild(b);
+  }
+  async function connect(){
+    if(!URL_BASE) return null;
+    readAuth();
+    for(;;){
+      if(!(await alive())){if(await offlineDialog()) continue;markLocal();return null;}
+      try{
+        let ok=false;
+        if(token){
+          try{const r=await raw('POST','/api/collections/'+col+'/auth-refresh');token=r.token;email=(r.record&&(r.record.email||r.record.username))||email;saveAuth();ok=true;}
+          catch(e){if(e.status!==401&&e.status!==403&&e.status!==404) throw e; clearAuth();}
+        }
+        if(!ok&&!(await login())){markLocal();return null;}
+        vigiarLogout();return {doc,collection,centi,tarefas};
+      }catch(e){
+        if(await offlineDialog()) continue;
+        markLocal();return null;
+      }
+    }
+  }
+  /* ---------- recibos em PDF da entrega dos espelhos (coleção rhcmrv_recibos; o arquivo é protegido: abre com token de arquivo) ---------- */
+  const RECIBOS='/api/collections/rhcmrv_recibos/records';
+  const recibos={
+    get ok(){return !!token;},
+    /* envia o PDF; vence em `dias` dias. por = {nome,mat,user}. -> {id,arquivo,criado_em,expira_em} */
+    async enviar(ref,setor,file,por,dias){
+      if(!token) throw new Error('Entre no sistema para anexar o recibo.');
+      const agora=new Date(),exp=new Date(agora.getTime()+dias*864e5),fd=new FormData();
+      fd.append('ref',ref);fd.append('setor',setor);fd.append('por_nome',por.nome);fd.append('por_matricula',por.mat||'');fd.append('por_user',por.user||'');
+      fd.append('criado_em',agora.toISOString());fd.append('expira_em',exp.toISOString());fd.append('arquivo',file);
+      const r=await fetch(URL_BASE+RECIBOS,{method:'POST',headers:{Authorization:token},body:fd});
+      let j=null;try{j=await r.json();}catch(e){}
+      if(!r.ok){
+        const err=new Error(r.status===404?'O servidor ainda não tem a área de recibos. Saia do sistema e entre de novo.':((j&&j.message)||('HTTP '+r.status)));err.status=r.status;
+        if(r.status===401||r.status===403) clearAuth();
+        throw err;
+      }
+      return {id:j.id,arquivo:j.arquivo,criado_em:j.criado_em,expira_em:j.expira_em};
+    },
+    async url(rec){
+      const t=await api('POST','/api/files/token',{});
+      return URL_BASE+'/api/files/rhcmrv_recibos/'+rec.id+'/'+encodeURIComponent(rec.arquivo)+'?token='+encodeURIComponent(t.token);
+    },
+    async apagar(id){try{await api('DELETE',RECIBOS+'/'+id);}catch(e){if(e.status!==404) throw e;}},
+    /* apaga do servidor os recibos com mais de 90 dias; -> quantos */
+    async limparVencidos(){
+      if(!token) return 0;
+      let n=0;
+      try{
+        const r=await api('GET',RECIBOS+'?perPage=100&filter='+encodeURIComponent('expira_em < "'+new Date().toISOString()+'"'));
+        for(const it of (r.items||[])){await api('DELETE',RECIBOS+'/'+it.id);n++;}
+      }catch(e){/* coleção ainda inexistente ou sem acesso: nada a limpar */}
+      return n;
+    }
+  };
+  return {connect,centi,recibos,logout,get email(){return email;},get nome(){return centi.nome;},get admin(){return centi.admin;},get userId(){return userId();},url:URL_BASE};
+})();
+
+const HOME_URL="../";
+/* Núcleo compartilhado por todas as páginas (o build.py injeta onde o modelo tem o marcador SHARED:core). Mudou aqui, mudou em todas. */
+const TEMA_KEY='rhcrv-tema';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ICO2={sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon:'<path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/>'};
+function isDark(){const m=/rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(getComputedStyle(document.body).backgroundColor);return m?(0.2126*m[1]+0.7152*m[2]+0.0722*m[3])/255<0.4:false;}
+function themeBtn(){
+  const b=$('#themeBtn');if(!b) return;const d=isDark();
+  b.innerHTML=`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO2[d?'sun':'moon']}</svg>${d?'Modo claro':'Modo escuro'}`;
+  b.setAttribute('aria-label',d?'Mudar para o modo claro':'Mudar para o modo escuro');
+}
+/* liga o botão de tema; `depois` roda após a troca (ex.: redesenhar um gráfico) */
+function ligarTema(depois){
+  $('#themeBtn').addEventListener('click',()=>{
+    const n=isDark()?'light':'dark';document.documentElement.setAttribute('data-theme',n);
+    try{localStorage.setItem(TEMA_KEY,n);}catch(e){}
+    themeBtn();if(depois) depois();
+  });
+}
+/* reage a mudanças do tema (preferência do sistema ou atributo data-theme); por padrão só refaz o botão */
+function observarTema(fn){
+  fn=fn||themeBtn;
+  try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',fn);new MutationObserver(fn).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});}catch(e){}
+}
+try{const s=localStorage.getItem(TEMA_KEY);document.documentElement.setAttribute('data-theme',s==='dark'?'dark':'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}
+/* Aviso rápido (#toast), compartilhado (marcador SHARED:toast). A página pode trocar a duração depois do marcador: TOAST_MS=3500; */
+let TOAST_MS=4500;
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,TOAST_MS);}
+
+TOAST_MS=5000;
+ligarTema();themeBtn();observarTema();
+
+let prot=null,fila=[],seq=0,ocupado=false;
+const MAX=3*1024*1024;
+const b64=async f=>{const b=new Uint8Array(await f.arrayBuffer());let s='';for(let i=0;i<b.length;i+=8192) s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(s);};
+
+function renderProt(){
+  const p=prot,box=$('#pInfo');
+  if(!p){box.innerHTML='';$('#secDocs').hidden=true;return;}
+  $('#secDocs').hidden=false;
+  box.innerHTML='<div class="prot">'+
+    '<div><b>Protocolo</b>'+esc(p.Numero)+'/'+esc(p.Ano)+' <span class="muted">(Id '+esc(p.Id)+')</span></div>'+
+    '<div><b>Data</b>'+esc(p.Data)+'</div><div><b>Situação</b>'+esc(p.Situacao)+'</div>'+
+    '<div><b>Interessado</b>'+esc(p.Interessado)+'</div><div><b>Natureza</b>'+esc(p.Natureza)+'</div><div><b>Valor</b>'+esc(p.Valor||'—')+'</div>'+
+    '<div class="obs"><b>Observação</b>'+esc(p.Observacao)+'</div></div>'+
+    '<h3 style="margin:14px 0 0;font-size:14px">Já anexados ('+p.Documentos.length+')</h3>'+
+    (p.Documentos.length?'<ul class="docs">'+p.Documentos.map(d=>'<li><span><b>'+esc(d.Descricao)+'</b> <span class="muted">· '+esc(d.Arquivo)+'</span></span><span class="muted">'+esc(d.Data)+'</span></li>').join('')+'</ul>':'<p class="muted" style="margin:6px 0 0">Nenhum documento ainda.</p>');
+}
+
+const ROT={ia:'IA lendo…',pronto:'Pronto',enviando:'Anexando…',ok:'Anexado',err:'Erro'};
+function renderFila(){
+  $('#fila').innerHTML=fila.map(it=>'<div class="item" data-id="'+it.id+'"><div>'+
+    '<div class="nome">'+esc(it.file.name)+' · '+(it.file.size/1024).toFixed(0)+' KB</div>'+
+    '<input class="desc" value="'+esc(it.desc)+'" placeholder="'+(it.st==='ia'?'A IA está lendo o documento…':'Descrição do documento')+'" aria-label="Descrição de '+esc(it.file.name)+'"'+(it.st==='ok'||it.st==='enviando'?' disabled':'')+'>'+
+    (it.erro?'<div class="muted" style="color:#b3261e;font-size:12.5px;margin-top:4px">'+esc(it.erro)+'</div>':'')+
+    '</div><div class="acoes"><span class="st '+(it.st==='enviando'?'ia':it.st)+'">'+ROT[it.st]+'</span>'+
+    (it.st!=='ok'&&it.st!=='enviando'?'<button class="btn" data-ia type="button" title="Pedir outra descrição à IA">IA</button><button class="btn" data-rm type="button" aria-label="Tirar da lista">✕</button>':'')+
+    '</div></div>').join('');
+  const pend=fila.filter(i=>i.st!=='ok');
+  $('#barra').hidden=!fila.length;
+  $('#resumo').textContent=fila.filter(i=>i.st==='ok').length+' anexado(s) · '+pend.length+' a anexar';
+  $('#anexar').disabled=ocupado||!pend.length||pend.some(i=>i.st==='ia');
+}
+$('#fila').addEventListener('input',e=>{if(!e.target.classList.contains('desc')) return;const it=fila.find(i=>i.id===+e.target.closest('.item').dataset.id);if(it){it.desc=e.target.value;it.editado=true;}});
+$('#fila').addEventListener('click',e=>{
+  const el=e.target.closest('.item');if(!el) return;const it=fila.find(i=>i.id===+el.dataset.id);if(!it) return;
+  if(e.target.closest('[data-rm]')){fila=fila.filter(i=>i!==it);renderFila();}
+  if(e.target.closest('[data-ia]')){it.editado=false;descrever(it);}
+});
+
+async function descrever(it){
+  it.st='ia';it.erro='';renderFila();
+  try{
+    const outras=fila.filter(i=>i!==it&&i.desc).map(i=>i.desc);
+    const r=await PB.centi.protocolo('descrever',{id:prot&&prot.Id,nome:it.file.name,mime:it.file.type||'application/pdf',dados:await it.dados,outras});
+    if(!it.editado) it.desc=r.Descricao;
+    it.st='pronto';
+  }catch(e){it.st='pronto';it.erro='IA: '+e.message;}
+  renderFila();
+}
+/* a IA lê 2 arquivos ao mesmo tempo */
+let lendo=0;const esperaIA=[];
+function filaIA(it){esperaIA.push(it);bombear();}
+function bombear(){while(lendo<2&&esperaIA.length){const it=esperaIA.shift();lendo++;descrever(it).finally(()=>{lendo--;bombear();});}}
+
+function adicionar(files){
+  if(!prot){toast('Abra o protocolo primeiro.');return;}
+  for(const f of files){
+    if(f.size>MAX){toast(f.name+': maior que 3 MB, anexe pelo Centi.');continue;}
+    if(!/pdf|png|jpe?g/i.test(f.type||f.name)){toast(f.name+': só PDF ou imagem.');continue;}
+    const it={id:++seq,file:f,desc:'',st:'ia',erro:'',dados:b64(f)};
+    fila.push(it);filaIA(it);
+  }
+  renderFila();
+}
+$('#arqs').addEventListener('change',e=>{adicionar([...e.target.files]);e.target.value='';});
+const dz=$('#drop');
+['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('on');}));
+['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('on');}));
+dz.addEventListener('drop',e=>adicionar([...e.dataTransfer.files]));
+
+let tipoT=null;
+$('#tipo').addEventListener('input',()=>{clearTimeout(tipoT);tipoT=setTimeout(async()=>{
+  const v=$('#tipo').value.trim();$('#tipoNome').textContent='…';
+  try{const r=await PB.centi.protocolo('tipo',{id:v});$('#tipoNome').textContent=r.Descricao;}catch(e){$('#tipoNome').textContent=e.message;}
+},500);});
+
+$('#fBusca').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const b=$('#pBtn');b.disabled=true;b.textContent='Abrindo…';
+  try{
+    prot=await PB.centi.protocolo('buscar',{numero:$('#pNum').value.trim(),ano:$('#pAno').value.trim()});
+    fila=[];renderFila();
+  }catch(er){prot=null;toast(er.message);}
+  finally{b.disabled=false;b.textContent='Abrir protocolo';renderProt();}
+});
+
+$('#anexar').addEventListener('click',async()=>{
+  const pend=fila.filter(i=>i.st!=='ok');
+  if(pend.some(i=>(i.desc||'').trim().length<3)){toast('Falta descrição em algum documento.');return;}
+  if(!confirm('Anexar '+pend.length+' documento(s) no protocolo '+prot.Numero+'/'+prot.Ano+' ('+prot.Natureza+')?')) return;
+  ocupado=true;renderFila();
+  /* um por vez: cada gravação relê o protocolo antes, para não desfazer a anterior */
+  for(const it of pend){
+    it.st='enviando';it.erro='';renderFila();
+    try{
+      prot=await PB.centi.protocolo('anexar',{id:prot.Id,tipo:$('#tipo').value.trim(),descricao:it.desc,nome:it.file.name,mime:it.file.type,dados:await it.dados});
+      it.st='ok';renderProt();
+    }catch(e){it.st='err';it.erro=e.message;}
+    renderFila();
+  }
+  ocupado=false;renderFila();
+  const err=fila.filter(i=>i.st==='err').length;
+  toast(err?err+' documento(s) não foram anexados. Veja o motivo na lista.':'Documentos anexados no protocolo.');
+});
+
+(async()=>{
+  $('#pAno').value=new Date().getFullYear();
+  try{await PB.connect();}catch(e){}
+  if(!PB.centi.user){$('#bloq').hidden=false;$('#bloq').innerHTML='<h2>Entre com o acesso do Centi</h2><p class="muted">Recarregue a página para entrar.</p>';return;}
+  if(!PB.centi.admin){$('#bloq').hidden=false;$('#bloq').innerHTML='<h2>Acesso restrito</h2><p class="muted">Esta tela é só do administrador.</p>';return;}
+  $('#tela').hidden=false;$('#pNum').focus();
+})();
+</script>
+<script>
+/* "Olá, Primeiro nome" — lê o nome do Centi guardado na sessão deste navegador */
+(function(){
+  function nome(){
+    try{const a=JSON.parse(localStorage.getItem('rhcrv-pb-auth')||'null');const n=a&&a.centi&&(a.centi.nome||a.centi.user);
+      if(!n) return '';const p=String(n).trim().split(/\s+/)[0];
+      if(!p||/\d/.test(p)||/^[a-z]+\.[a-z]/i.test(p)) return '';
+      return p.charAt(0).toLocaleUpperCase('pt-BR')+p.slice(1).toLocaleLowerCase('pt-BR');}catch(e){return '';}
+  }
+  function aplicar(){
+    const n=nome();let el=document.getElementById('helloMod');
+    if(!n){if(el) el.remove();return;}
+    if(!el){
+      const hero=document.querySelector('.hero h1'),top=document.querySelector('.side .brand');
+      el=document.createElement(hero?'p':'div');el.id='helloMod';el.className='hello';
+      el.innerHTML='<span class="wave" aria-hidden="true">👋</span><span></span>';
+      if(hero) hero.parentNode.insertBefore(el,hero);
+      else if(top) top.insertAdjacentElement('afterend',el);
+      else return;
+    }
+    el.lastChild.textContent='Olá, '+n;
+  }
+  let i=0;aplicar();const t=setInterval(()=>{aplicar();if(++i>40)clearInterval(t);},500);
+  window.addEventListener('storage',aplicar);
+})();
+
+</script>
+
+</body></html>

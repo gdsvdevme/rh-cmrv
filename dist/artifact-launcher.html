@@ -448,12 +448,13 @@ const PB=(function(){
     }
   }
   const centiCall=(path,body)=>comSessao(()=>centiCallUma(path,body));
+  const protocoloCall=body=>comSessao(()=>centiCallUma(null,body,'/api/protocolo'));
   const centiPdf=(path,mes,ano,funcionario)=>comSessao(()=>centiPdfUma(path,mes,ano,funcionario));
-  async function centiCallUma(path,body){
+  async function centiCallUma(path,body,rota){
     if(!cs) throw erroSessao();
-    const r=await fetch(CENTI_BASE+'/api/centi',{method:'POST',
+    const r=await fetch(CENTI_BASE+(rota||'/api/centi'),{method:'POST',
       headers:{'Content-Type':'application/json','x-centi-user':cs.user,'x-centi-token':cs.token,'x-centi-refresh':cs.refreshToken||''},
-      body:JSON.stringify({path,body})});
+      body:JSON.stringify(rota?body:{path,body})});
     const nt=r.headers.get('x-centi-token'),nr=r.headers.get('x-centi-refresh');
     if(nt){cs.token=nt;if(nr)cs.refreshToken=nr;saveAuth();}   // o Centi renova o token sozinho
     let j=null; try{j=await r.json();}catch(e){}
@@ -506,6 +507,8 @@ const PB=(function(){
     /* CPF, nascimento, identidade e endereço de UM servidor (FP001 + DM017), pelo Id da busca -> {Nome,Cpf,DataNascimento,Identidade,Endereco}; nada é guardado */
     servidorDados(id){return centiCall('servidor-dados',{id});},
     licencaBusca(termo){return centiCall('licenca-busca',{termo});},
+    /* Anexar documentos a um protocolo existente (PO002), só administrador: acao = buscar|tipo|descrever|anexar (ver api/protocolo.js) */
+    protocolo(acao,dados){return protocoloCall(Object.assign({acao},dados||{}));},
     /* Converte um .docx (Blob) em PDF/A-2u no serviço pdfa -> Blob application/pdf */
     async pdfa(blob){
       if(!cs) throw erroSessao();
@@ -723,6 +726,7 @@ const FERIAS_URL="ferias/";
 const TAREFAS_URL="tarefas/";
 const CARIMBOS_URL="espelho/";
 const DOCUMENTOS_URL="documentos/";
+const PROTOCOLO_URL="protocolo/";
 const LICENCA_URL="licenca-premio/";
 const SENTENCAS_URL="sentencas/";
 const CONFERENCIAS_URL="conferencias/";
@@ -891,6 +895,8 @@ function render(){
     return on?`<a class="tile" style="${style}" href="${esc(t.url)}" target="_top">${inner}${foot}</a>`
              :`<div class="tile off" style="${style}">${inner}${foot}</div>`;
   });
+  /* atalho fixo, só para o administrador (não entra na lista editável do painel) */
+  if(!edit&&podeEditar()&&(!q||'anexar documentos protocolo'.includes(q))) cards.push(`<a class="tile" style="--tint:hsl(96 70% ${document.documentElement.dataset.theme==='dark'?'22%':'93%'});--ink:hsl(96 60% 32%)" href="${esc(PROTOCOLO_URL)}" target="_top"><div class="ico">${svg('file',20)}</div><div class="tx"><h3>Anexar documentos ao protocolo</h3><p>Só administrador. Envie vários arquivos: a IA escreve a descrição e o sistema anexa no protocolo do Centi (PO002).</p></div><span class="pill">Admin</span></a>`);
   if(edit) cards.push(`<button class="tile add" data-a="add" type="button"><span style="font-size:30px;line-height:1">+</span><b>Adicionar sistema</b></button>`);
   $('#grid').innerHTML=cards.join('')||'<div class="empty" style="grid-column:1/-1">Nenhum sistema encontrado.</div>';
 }

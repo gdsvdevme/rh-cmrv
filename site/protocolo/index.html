@@ -129,6 +129,10 @@ input[type=text],input[type=number],input:not([type]),select{font:inherit;backgr
 .drop.on{border-color:var(--accent,#0a6b3d);background:var(--ok-bg)}
 .fila{display:grid;gap:10px;margin-top:12px}
 .item{display:grid;grid-template-columns:1fr auto;gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.ordem{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.ordem .btn,.item .mv{padding:4px 9px;font-size:12.5px;border-radius:8px}
+.item .pos{font-weight:700;color:var(--muted);margin-right:6px}
+.item[draggable=true]{cursor:grab}.item.arrastando{opacity:.4}.item.alvo{border-color:var(--accent,#0a6b3d);box-shadow:0 -3px 0 var(--accent,#0a6b3d)}
 .item .nome{font-size:13px;color:var(--muted);word-break:break-all}
 .item .desc{width:100%;box-sizing:border-box;text-transform:uppercase;font-weight:600}
 .item .acoes{display:flex;gap:6px;align-items:flex-start}
@@ -174,6 +178,12 @@ input[type=text],input[type=number],input:not([type]),select{font:inherit;backgr
     <label class="drop" id="drop" for="arqs"><b>Escolher ou arrastar os arquivos</b>
       <span class="muted">PDF ou imagem, até 10 MB cada. A IA lê cada um e sugere a descrição; confira e corrija se quiser.</span></label>
     <input type="file" id="arqs" multiple accept="application/pdf,image/png,image/jpeg" hidden>
+    <div class="ordem" id="ordem" hidden>
+      <span class="muted">Ordem de anexação:</span>
+      <select id="ordCampo" aria-label="Ordenar por"><option value="arq">nome do arquivo</option><option value="desc">descrição</option></select>
+      <button class="btn" type="button" data-ord="1">A–Z</button><button class="btn" type="button" data-ord="-1">Z–A</button>
+      <span class="muted" style="font-size:12.5px">ou arraste os cartões (ou use ↑ ↓)</span>
+    </div>
     <div class="fila" id="fila"></div>
     <div class="barra" id="barra" hidden>
       <span class="muted" id="resumo"></span>
@@ -656,12 +666,15 @@ function renderProt(){
 
 const ROT={ia:'IA lendo…',pronto:'Pronto',enviando:'Anexando…',ok:'Anexado',err:'Erro'};
 function renderFila(){
-  $('#fila').innerHTML=fila.map(it=>'<div class="item" data-id="'+it.id+'"><div>'+
-    '<div class="nome">'+esc(it.file.name)+' · '+(it.file.size/1024).toFixed(0)+' KB</div>'+
+  const mexe=!ocupado;
+  $('#ordem').hidden=fila.length<2;
+  $('#ordem').querySelectorAll('button,select').forEach(b=>b.disabled=!mexe);
+  $('#fila').innerHTML=fila.map((it,k)=>'<div class="item" data-id="'+it.id+'"'+(mexe&&it.st!=='ok'?' draggable="true"':'')+'><div>'+
+    '<div class="nome"><span class="pos">'+(k+1)+'.</span>'+esc(it.file.name)+' · '+(it.file.size/1024).toFixed(0)+' KB</div>'+
     '<input class="desc" value="'+esc(it.desc)+'" placeholder="'+(it.st==='ia'?'A IA está lendo o documento…':'Descrição do documento')+'" aria-label="Descrição de '+esc(it.file.name)+'"'+(it.st==='ok'||it.st==='enviando'?' disabled':'')+'>'+
     (it.erro?'<div class="muted" style="color:#b3261e;font-size:12.5px;margin-top:4px">'+esc(it.erro)+'</div>':'')+
     '</div><div class="acoes"><span class="st '+(it.st==='enviando'?'ia':it.st)+'">'+ROT[it.st]+'</span>'+
-    (it.st!=='ok'&&it.st!=='enviando'?'<button class="btn" data-ia type="button" title="Pedir outra descrição à IA">IA</button><button class="btn" data-rm type="button" aria-label="Tirar da lista">✕</button>':'')+
+    (it.st!=='ok'&&it.st!=='enviando'?'<button class="btn mv" data-up type="button" aria-label="Subir"'+(!mexe||k===0?' disabled':'')+'>↑</button><button class="btn mv" data-down type="button" aria-label="Descer"'+(!mexe||k===fila.length-1?' disabled':'')+'>↓</button><button class="btn" data-ia type="button" title="Pedir outra descrição à IA">IA</button><button class="btn" data-rm type="button" aria-label="Tirar da lista">✕</button>':'')+
     '</div></div>').join('');
   const pend=fila.filter(i=>i.st!=='ok');
   $('#barra').hidden=!fila.length;
@@ -673,7 +686,27 @@ $('#fila').addEventListener('click',e=>{
   const el=e.target.closest('.item');if(!el) return;const it=fila.find(i=>i.id===+el.dataset.id);if(!it) return;
   if(e.target.closest('[data-rm]')){fila=fila.filter(i=>i!==it);renderFila();}
   if(e.target.closest('[data-ia]')){it.editado=false;descrever(it);}
+  const i=fila.indexOf(it);
+  if(e.target.closest('[data-up]')&&i>0){fila.splice(i,1);fila.splice(i-1,0,it);renderFila();}
+  if(e.target.closest('[data-down]')&&i<fila.length-1){fila.splice(i,1);fila.splice(i+1,0,it);renderFila();}
 });
+/* ordem: é a ordem em que os documentos entram no protocolo. Os já anexados ficam onde estão (no topo) */
+$('#ordem').addEventListener('click',e=>{
+  const b=e.target.closest('[data-ord]');if(!b||ocupado) return;
+  const dir=+b.dataset.ord,campo=$('#ordCampo').value,chave=it=>campo==='desc'?(it.desc||''):it.file.name;
+  const feitos=fila.filter(i=>i.st==='ok'),resto=fila.filter(i=>i.st!=='ok');
+  resto.sort((a,c)=>dir*chave(a).localeCompare(chave(c),'pt-BR',{numeric:true,sensitivity:'base'}));
+  fila=feitos.concat(resto);renderFila();
+});
+let arrastado=null;
+$('#fila').addEventListener('dragstart',e=>{const el=e.target.closest('.item');if(!el||e.target.closest('input')) return;arrastado=+el.dataset.id;el.classList.add('arrastando');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',String(arrastado));}catch(x){}e.stopPropagation();});
+$('#fila').addEventListener('dragover',e=>{if(arrastado==null) return;e.preventDefault();e.stopPropagation();
+  document.querySelectorAll('.item.alvo').forEach(x=>x.classList.remove('alvo'));const el=e.target.closest('.item');if(el&&+el.dataset.id!==arrastado) el.classList.add('alvo');});
+$('#fila').addEventListener('drop',e=>{if(arrastado==null) return;e.preventDefault();e.stopPropagation();
+  const el=e.target.closest('.item'),de=fila.findIndex(i=>i.id===arrastado);
+  if(el&&de>=0){const it=fila.splice(de,1)[0];const para=fila.findIndex(i=>i.id===+el.dataset.id);fila.splice(para<0?fila.length:para,0,it);}
+  arrastado=null;renderFila();});
+$('#fila').addEventListener('dragend',()=>{arrastado=null;document.querySelectorAll('.item').forEach(x=>x.classList.remove('arrastando','alvo'));});
 
 async function descrever(it){
   it.st='ia';it.erro='';renderFila();

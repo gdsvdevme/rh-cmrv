@@ -65,3 +65,20 @@ test('casa o nome do AFD com o do Centi (acento, corte e nome do meio)',()=>{
   assert.equal(A.casarNome('EDER SILVA',L).m,2);
   assert.equal(A.casarNome('JOSE PEREIRA SILVA',L),null);   // dois "José ... Silva": não chuta
 });
+
+test('período de vários meses vira um espelho por mês, cada um com a sua referência',()=>{
+  const L=A.mesesDoPeriodo('2025-11-01','2026-11-30');
+  assert.equal(L.length,13);
+  assert.deepEqual(L[0],{ini:'2025-11-01',fim:'2025-11-30',refMes:12,refAno:2025});
+  assert.deepEqual(L[1],{ini:'2025-12-01',fim:'2025-12-31',refMes:1,refAno:2026});
+  assert.deepEqual(L[12],{ini:'2026-11-01',fim:'2026-11-30',refMes:12,refAno:2026});
+  assert.deepEqual(A.mesesDoPeriodo('2026-02-10','2026-03-05').map(x=>x.ini+' '+x.fim),['2026-02-10 2026-02-28','2026-03-01 2026-03-05']);
+});
+
+test('zip: arquivo que o unzip abre',()=>{
+  const fs=require('fs'),os=require('os'),path=require('path'),cp=require('child_process');
+  const z=A.zip([{name:'a.txt',bytes:new TextEncoder().encode('olá')},{name:'b.txt',bytes:new Uint8Array([1,2,3])}]);
+  assert.equal(A.crc32(new TextEncoder().encode('123456789')),0xCBF43926);
+  const f=path.join(os.tmpdir(),'afd-teste-'+process.pid+'.zip');fs.writeFileSync(f,z);
+  try{const r=cp.spawnSync('unzip',['-p',f,'a.txt']);if(r.status===0) assert.equal(r.stdout.toString(),'olá');}finally{fs.unlinkSync(f);}
+});

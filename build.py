@@ -10,7 +10,7 @@
   site/sentencas/index.html     sentenças judiciais: quanto já foi descontado e quanto falta (penhora, pensão), lido da ficha financeira do Centi
   site/conferencias/index.html  conferências: Determinação de eventos (recorrência e datas dos eventos lançados a cada servidor no Centi)
   site/tarefas/index.html       tarefas do RH: checklist em quadro (kanban), equipe ou privadas
-  site/espelho/index.html       espelhos de ponto: carimbar (posiciona o carimbo e organiza por hierarquia) e controle de devolução
+  site/espelho/index.html       espelhos de ponto: carimbar (posiciona o carimbo e organiza por hierarquia), controle de devolução e espelho dos vereadores (lido do AFD do relógio)
   site/protocolo/index.html     anexar documentos a um protocolo existente do Centi (PO002), com descrição sugerida por IA; só administrador
   site/documentos/index.html    gerador de documentos: abertura de conta (e, no futuro, portarias e decretos) no papel timbrado, em Word e PDF
   dist/artifact-*.html          fragmentos para publicar como artefato
@@ -78,7 +78,7 @@ import base64
 stamp = base64.b64encode(open(os.path.join(root, 'src/carimbo-padrao.png'), 'rb').read()).decode()
 sentencas = mod(rd('src/sentencas.template.html')).replace('/*PB_JS*/', pbjs).replace('/*ENGINE_JS*/', rd('src/sentencas-engine.js').replace('</script>', '<\\/script>'))
 conferencias = mod(rd('src/conferencias.template.html')).replace('/*PB_JS*/', pbjs).replace('/*ENGINE_JS*/', rd('src/conferencias-engine.js').replace('</script>', '<\\/script>'))
-carimbos = mod(rd('src/carimbos.template.html')).replace('/*PB_JS*/', pbjs).replace('/*STAMP_B64*/', stamp)
+carimbos = mod(rd('src/carimbos.template.html')).replace('/*PB_JS*/', pbjs).replace('/*STAMP_B64*/', stamp).replace('/*BRASAO_B64*/', base64.b64encode(open(os.path.join(root, 'src/brasao.jpg'), 'rb').read()).decode()).replace('/*AFD_ENGINE_JS*/', rd('src/afd-engine.js').replace('</script>', '<\\/script>'))
 
 documentos = mod(rd('src/documentos.template.html')).replace('/*PB_JS*/', pbjs).replace('/*EXTENSO_JS*/', rd('src/extenso.js')
     .replace('</script>', '<\\/script>')).replace('/*TIMBRADO_B64*/', base64.b64encode(open(os.path.join(root, 'src/timbrado.docx'), 'rb').read()).decode())

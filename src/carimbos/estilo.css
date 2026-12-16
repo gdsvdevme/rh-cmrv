@@ -283,3 +283,31 @@ dialog .row{justify-content:flex-end}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:max(18px,env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;
   font-size:14px;z-index:9500;max-width:90vw}
 @media (pointer:coarse){input,select{font-size:16px}.btn{min-height:42px}}
+
+/* espelho dos vereadores (AFD) */
+main.sub #abaVer{margin-top:0}
+.vrep{margin-top:10px;font-size:13px;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:8px 10px;line-height:1.5}
+.vlist{margin-top:8px;max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.vrow{display:flex;align-items:center;gap:8px;padding:6px 10px;border-top:1px solid var(--line)}
+.vrow:first-child{border-top:0}
+.vrow.on{background:var(--soft)}
+.vrow button{all:unset;cursor:pointer;flex:1;font-size:14px}
+.vrow button:hover{text-decoration:underline}
+.vrow button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.vrow small{color:var(--muted);white-space:nowrap}
+.vrow.fora button{color:var(--muted);text-decoration:line-through}
+.espv{margin-top:10px;background:#fff;color:#000;border:1px solid var(--line);border-radius:8px;padding:14px;font:10px/1.35 Arial,Helvetica,sans-serif;overflow:auto}
+.espv .fp-cab{display:flex;align-items:center;margin-bottom:6px}
+.espv .fp-cab img{width:90px;border-left:1px solid #999;padding:2px 0 2px 6px}
+.espv .fp-topo{flex:1;text-align:center;font-size:11.5px;line-height:1.65;padding-right:90px}
+.espv .fp-nome{border:1px solid #888;padding:2px 3px;font-weight:700;font-size:11px}
+.espv .fp-info{padding:3px 2px 10px;font-size:9px;line-height:1.5}
+.espv table.fp{width:100%;min-width:640px;border-collapse:collapse;table-layout:fixed}
+.espv .fp th{white-space:nowrap;overflow:hidden;background:#dcdcdc;text-align:left;font-weight:700;border:1px solid #999;padding:1px 2px}
+.espv .fp td{border-left:1px solid #999;border-right:1px solid #999;padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.espv .fp tr.z td{background:#f0f0f0}
+.espv .fp td.n{text-align:right}
+.espv .fp tr.t td{border:0}
+.espv .fp tr.t td.s{background:#dcdcdc;border:1px solid #999}
+.espv .fp-rod{display:flex;justify-content:space-between;margin-top:40px;padding-top:3px;border-top:1px solid #999;font-size:9px}
+#abaVer input[type=date]{width:140px;padding:6px 8px}

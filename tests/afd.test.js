@@ -56,3 +56,12 @@ test('jornada apurada descarta a batida que sobra; adicional noturno das 22h às
   assert.equal(A.noturno(4*60,8*60),60);
   assert.equal(A.noturno(8*60,12*60),0);
 });
+
+test('casa o nome do AFD com o do Centi (acento, corte e nome do meio)',()=>{
+  const L=[{nome:'GERLOS MENDONÇA DE MORAIS',m:1},{nome:'EDER GEAN SILVA',m:2},{nome:'PAULO HUMBERTO MENDONÇA DE SOUZA DUARTE NETO',m:3},{nome:'JOSE SILVA',m:4},{nome:'JOSE CARLOS SILVA',m:5}];
+  assert.equal(A.casarNome('GERLOS MENDONCA DE MORAIS',L).m,1);
+  assert.equal(A.casarNome('Eder Gean Silva',L).m,2);
+  assert.equal(A.casarNome('PAULO HUMBERTO MENDONÇA DE SOUZA DUARTE',L).m,3);
+  assert.equal(A.casarNome('EDER SILVA',L).m,2);
+  assert.equal(A.casarNome('JOSE PEREIRA SILVA',L),null);   // dois "José ... Silva": não chuta
+});

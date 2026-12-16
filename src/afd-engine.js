@@ -104,7 +104,19 @@ function pessoasNoPeriodo(dados,ini,fim){
     .sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
 }
 
-const API={noturno,lerAFD,espelho,pessoasNoPeriodo,periodoDaReferencia,cpfFmt,hm,dataBr,chave,decodificar,SEMANA};
+/* acha a pessoa do Centi pelo nome do AFD (o relógio corta o nome em 52 letras e pode estar sem acento ou abreviado).
+   lista: [{nome, ...}]; devolve o item ou null. Ordem: nome igual; um começa com o outro; primeiro e último nome iguais (só se for um só). */
+const nomeN=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z ]/g,' ').replace(/\s+/g,' ').trim();
+function casarNome(nome,lista){
+  const n=nomeN(nome);if(!n) return null;
+  const L=lista.map(x=>({x,n:nomeN(x.nome)})).filter(y=>y.n);
+  let a=L.filter(y=>y.n===n);if(a.length) return a[0].x;
+  a=L.filter(y=>y.n.startsWith(n+' ')||n.startsWith(y.n+' '));if(a.length===1) return a[0].x;
+  const pu=s=>{const w=s.split(' ');return w[0]+' '+w[w.length-1];};
+  a=L.filter(y=>pu(y.n)===pu(n));return a.length===1?a[0].x:null;
+}
+
+const API={casarNome,noturno,lerAFD,espelho,pessoasNoPeriodo,periodoDaReferencia,cpfFmt,hm,dataBr,chave,decodificar,SEMANA};
 if(typeof module!=='undefined'&&module.exports) module.exports=API;
 else root.AFD=API;
 })(typeof window!=='undefined'?window:globalThis);

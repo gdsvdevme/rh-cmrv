@@ -1162,7 +1162,19 @@ function pessoasNoPeriodo(dados,ini,fim){
     .sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
 }
 
-const API={noturno,lerAFD,espelho,pessoasNoPeriodo,periodoDaReferencia,cpfFmt,hm,dataBr,chave,decodificar,SEMANA};
+/* acha a pessoa do Centi pelo nome do AFD (o relógio corta o nome em 52 letras e pode estar sem acento ou abreviado).
+   lista: [{nome, ...}]; devolve o item ou null. Ordem: nome igual; um começa com o outro; primeiro e último nome iguais (só se for um só). */
+const nomeN=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z ]/g,' ').replace(/\s+/g,' ').trim();
+function casarNome(nome,lista){
+  const n=nomeN(nome);if(!n) return null;
+  const L=lista.map(x=>({x,n:nomeN(x.nome)})).filter(y=>y.n);
+  let a=L.filter(y=>y.n===n);if(a.length) return a[0].x;
+  a=L.filter(y=>y.n.startsWith(n+' ')||n.startsWith(y.n+' '));if(a.length===1) return a[0].x;
+  const pu=s=>{const w=s.split(' ');return w[0]+' '+w[w.length-1];};
+  a=L.filter(y=>pu(y.n)===pu(n));return a.length===1?a[0].x:null;
+}
+
+const API={casarNome,noturno,lerAFD,espelho,pessoasNoPeriodo,periodoDaReferencia,cpfFmt,hm,dataBr,chave,decodificar,SEMANA};
 if(typeof module!=='undefined'&&module.exports) module.exports=API;
 else root.AFD=API;
 })(typeof window!=='undefined'?window:globalThis);
@@ -2058,6 +2070,7 @@ window.addEventListener('pagehide',devSalvar);
 })();
 /* ---------- Espelho dos vereadores (#vereadores): lê o AFD do relógio dos vereadores e monta um espelho por pessoa ---------- */
 /* O AFD fica só na memória da página. No servidor guarda-se apenas quem foi desmarcado (pelo nome, sem CPF), em vereadores/config. */
+let verMats=new Map(),verMatsRef='',verMatsMsg='';   // nome do AFD (normalizado) -> {mat,cargo}, do cubo de funcionários do Centi na referência
 let verDados=null,verArq='',verAtual=null,verFora=new Set(),verFiltro='';
 const VER_DOC='vereadores/config';
 const verNome=s=>titulo(s);
@@ -2085,7 +2098,7 @@ function verPeriodoPadrao(){
   const a=new Date();
   $('#vMes').innerHTML=MESES.map((m,i)=>'<option value="'+(i+1)+'">'+m+'</option>').join('');
   $('#vMes').value=String(a.getMonth()+1);$('#vAno').value=a.getFullYear();verPeriodoPadrao();
-  const mudouRef=()=>{verPeriodoPadrao();verDesenhar();};
+  const mudouRef=()=>{verPeriodoPadrao();verDesenhar();verBuscarMats();};
   $('#vMes').addEventListener('change',mudouRef);$('#vAno').addEventListener('change',mudouRef);
   const mudouPer=()=>{if($('#vIni').value&&$('#vFim').value&&$('#vIni').value>$('#vFim').value) $('#vFim').value=$('#vIni').value;verDesenhar();};
   $('#vIni').addEventListener('change',mudouPer);$('#vFim').addEventListener('change',mudouPer);
@@ -2118,7 +2131,7 @@ async function verAbrir(f){
       let mes=+ult.slice(5,7)+1,ano=+ult.slice(0,4);if(mes>12){mes=1;ano++;}
       $('#vMes').value=String(mes);$('#vAno').value=ano;verPeriodoPadrao();
     }
-    verDesenhar();
+    verDesenhar();verBuscarMats();
   }catch(e){toast('Não foi possível ler o arquivo: '+(e&&e.message||e));}
 }
 function verDesenhar(){
@@ -2141,9 +2154,43 @@ function verDesenharLista(){
   box.innerHTML=!L.length?'<p class="muted" style="margin:6px 10px">Ninguém marcou ponto neste período.</p>':!vis.length?'<p class="muted" style="margin:6px 10px">Nenhum nome encontrado.</p>':
     vis.map(p=>{const n=norm(p.nome),inc=verIncluido(p);
       return '<div class="vrow'+(p.cpf===verAtual?' on':'')+(inc?'':' fora')+'"><input type="checkbox" data-n="'+esc(n)+'"'+(inc?' checked':'')+' aria-label="Incluir '+esc(verNome(p.nome))+' no PDF">'+
-        '<button type="button" data-c="'+esc(p.cpf)+'">'+esc(verNome(p.nome))+'</button><small>'+p.marcacoes+' marc.</small></div>';}).join('');
+        '<button type="button" data-c="'+esc(p.cpf)+'">'+esc(verNome(p.nome))+'</button><small>'+(verMats.has(n)?'mat. '+esc(verMats.get(n).mat)+' · ':'')+p.marcacoes+' marc.</small></div>';}).join('')+
+    (verMatsMsg?'<p class="muted" style="margin:6px 10px;font-size:12.5px">'+esc(verMatsMsg)+'</p>':'');
   const n=L.filter(verIncluido).length;
   $('#vPdf').disabled=!n;$('#vPdf').textContent=n?'Baixar PDF dos espelhos ('+n+')':'Baixar PDF dos espelhos';
+}
+/* matrícula e cargo no Centi: cubo de funcionários (FP051) da referência; se ela ainda não tem folha, tenta o mês anterior.
+   Casa pelo nome (o cubo não traz CPF), dando preferência a quem tem cargo de vereador. */
+async function verBuscarMats(){
+  if(!verDados) return;
+  const mes=+$('#vMes').value,ano=+$('#vAno').value,ref=mes+'/'+ano;
+  if(verMatsRef===ref) return;
+  verMatsRef=ref;verMatsMsg='Buscando as matrículas no Centi…';verDesenharLista();
+  let linhas=null;
+  try{
+    if(!PB.centi.user){const h=await PB.connect();if(h&&!dbh) dbh=h;}
+    if(!PB.centi.user) throw new Error('Entre com o usuário do Centi para buscar as matrículas.');
+    for(const [m,a] of [[mes,ano],mes===1?[12,ano-1]:[mes-1,ano]]){
+      const r=await PB.centi.cubo(m,a);
+      if(r&&r.Data&&r.Data.length){linhas=r.Data;break;}
+    }
+    if(!linhas) throw new Error('O Centi não devolveu o quadro de funcionários desta referência.');
+  }catch(e){
+    if(verMatsRef!==ref) return;
+    verMats=new Map();verMatsMsg='Matrículas não encontradas: '+(e&&e.message||e);verMatsRef='';verDesenharLista();verMostrar();return;
+  }
+  if(verMatsRef!==ref) return;
+  const todos=linhas.filter(x=>x.MATRICULA&&x.NOMEFUNC).map(x=>({nome:x.NOMEFUNC,mat:String(x.MATRICULA).trim(),cargo:String(x.CARGO||'').trim()}));
+  const ver=todos.filter(x=>/vereador/i.test(x.cargo));
+  verMats=new Map();let sem=0;
+  for(const p of verDados.pessoas.values()){
+    if(!p.nome) continue;
+    const c=AFD.casarNome(p.nome,ver)||AFD.casarNome(p.nome,todos);
+    if(c) verMats.set(norm(p.nome),c);else sem++;
+  }
+  const L=verLista(),faltam=L.filter(p=>!verMats.has(norm(p.nome))).length;
+  verMatsMsg=faltam?faltam+' sem matrícula no Centi (nome diferente do relógio ou fora do quadro da referência).':'';
+  verDesenharLista();verMostrar();
 }
 /* layout do Espelho de ponto do Centi (FP170): mesmas colunas, cabeçalho e rodapé.
    Vereador não tem horário cadastrado no relógio: faltas e horas extras saem zeradas, como no FP170 de quem não tem jornada. */
@@ -2152,23 +2199,25 @@ const VER_COLS=[{t:'Data',w:150},{t:'Marcações',w:160},{t:'Jornada apurada',w:
 const verLst=m=>m.map(AFD.hm).join(', ');
 function verModelo(p){
   const e=AFD.espelho(verDados,p.cpf,$('#vIni').value,$('#vFim').value),r=verDados.rep;
+  const c=verMats.get(norm(e.nome||p.nome));
   const linhas=e.dias.map(d=>[AFD.dataBr(d.data).slice(0,5)+'  '+d.semana.toUpperCase(),verLst(d.marcas),verLst(d.jornada),AFD.hm(d.min),AFD.hm(d.not),'00:00','0','00:00','00:00','']);
   return {e,
     topo:['ESTADO DE GOIÁS','MUNICÍPIO DE RIO VERDE',(r.razao||'CAMARA MUNICIPAL DE RIO VERDE').toUpperCase()],
     ref:String($('#vMes').value).padStart(2,'0')+'/'+$('#vAno').value,
-    nome:(e.nome||p.nome).toUpperCase(),
-    info:['CPF: '+String(e.cpf).padStart(11,'0'),'Cargo: VEREADOR','Órgão: '+(r.razao||'CAMARA MUNICIPAL DE RIO VERDE').toUpperCase(),'Lotação: Vereadores',
+    nome:(c?c.mat+' - ':'')+(e.nome||p.nome).toUpperCase(),
+    info:['CPF: '+String(e.cpf).padStart(11,'0'),'Cargo: '+(c&&c.cargo?c.cargo.toUpperCase():'VEREADOR'),'Órgão: '+(r.razao||'CAMARA MUNICIPAL DE RIO VERDE').toUpperCase(),'Lotação: Vereadores',
       'Horário: sem horário fixo (relógio de ponto dos vereadores'+(r.numero?', REP nº '+r.numero:'')+')','Período: '+AFD.dataBr(e.ini)+' a '+AFD.dataBr(e.fim),'Dossiê: '],
     linhas,fds:e.dias.map(d=>d.fds),
     tot:['','','',AFD.hm(e.total),AFD.hm(e.totalNot),'00:00','0','00:00','00:00'],
-    rodape:['FP170 - Espelho dos vereadores (AFD)','Emitido em '+new Date().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}).replace(',','')+((window.PB&&PB.centi&&PB.centi.user)?' por '+PB.centi.user:'')]};
+    rodape:['FP170 - Espelho dos vereadores (AFD)','Emitido em '+new Date().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}).replace(',','')+((typeof PB!=='undefined'&&PB.centi&&PB.centi.user)?' por '+PB.centi.user:'')]};
 }
+const e0=m=>m.e.nome||m.nome;
 function verMostrar(){
   const p=verDados&&verLista().find(x=>x.cpf===verAtual);
   $('#vVazio').hidden=!!p;$('#vView').hidden=!p;
   if(!p){if(verDados) $('#vVazio').innerHTML='<h2>Sem espelho para mostrar</h2><p>Ninguém marcou ponto no período escolhido.</p>';return;}
   const m=verModelo(p),tw=VER_COLS.reduce((a,c)=>a+c.w,0);
-  $('#vNome').textContent=verNome(m.nome);
+  $('#vNome').textContent=verNome(e0(m));
   $('#vEsp').innerHTML='<div class="fp-topo">'+m.topo.map(esc).join('<br>')+'<br><b>Espelho de ponto</b><br>'+esc(m.ref)+'</div>'+
     '<div class="fp-nome">'+esc(m.nome)+'</div><div class="fp-info">'+m.info.map(esc).join('<br>')+'</div>'+
     '<table class="fp"><colgroup>'+VER_COLS.map(c=>'<col style="width:'+(c.w/tw*100).toFixed(2)+'%">').join('')+'</colgroup><thead><tr>'+VER_COLS.map(c=>'<th>'+esc(c.t)+'</th>').join('')+'</tr></thead><tbody>'+

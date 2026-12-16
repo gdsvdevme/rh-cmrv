@@ -2102,7 +2102,7 @@ function verPeriodoPadrao(){
   $('#vMes').value=String(a.getMonth()+1);$('#vAno').value=a.getFullYear();verPeriodoPadrao();
   const mudouRef=()=>{verPeriodoPadrao();verDesenhar();verBuscarMats();};
   $('#vMes').addEventListener('change',mudouRef);$('#vAno').addEventListener('change',mudouRef);
-  const mudouPer=()=>{if($('#vIni').value&&$('#vFim').value&&$('#vIni').value>$('#vFim').value) $('#vFim').value=$('#vIni').value;verDesenhar();};
+  const mudouPer=()=>{if($('#vIni').value&&$('#vFim').value&&$('#vIni').value>$('#vFim').value) $('#vFim').value=$('#vIni').value;verDesenhar();verBuscarMats();};
   $('#vIni').addEventListener('change',mudouPer);$('#vFim').addEventListener('change',mudouPer);
   $('#vFile').addEventListener('change',e=>{const f=e.target.files[0];if(f) verAbrir(f);e.target.value='';});
   const d=$('#vDrop');
@@ -2161,20 +2161,21 @@ function verDesenharLista(){
   const n=L.filter(verIncluido).length;
   $('#vPdf').disabled=!n;$('#vPdf').textContent=n?'Baixar PDF dos espelhos ('+n+')':'Baixar PDF dos espelhos';
 }
-/* matrícula e cargo no Centi: cubo de funcionários (FP051) da referência; se ela ainda não tem folha, tenta o mês anterior.
+/* matrícula e cargo no Centi: cubo de funcionários (FP051) do mês das marcações (fim do período) e do mês seguinte, juntos,
+   para achar quem saiu do quadro no mês da referência e quem entrou no lugar (o primeiro achado vale: o do mês das marcações).
    Casa pelo nome (o cubo não traz CPF), dando preferência a quem tem cargo de vereador. */
 async function verBuscarMats(){
   if(!verDados) return;
-  const mes=+$('#vMes').value,ano=+$('#vAno').value,ref=mes+'/'+ano;
+  const fim=$('#vFim').value||'',mes=+fim.slice(5,7)||+$('#vMes').value,ano=+fim.slice(0,4)||+$('#vAno').value,ref=mes+'/'+ano;
   if(verMatsRef===ref) return;
   verMatsRef=ref;verMatsMsg='Buscando as matrículas no Centi…';verDesenharLista();
   let linhas=null;
   try{
     if(!PB.centi.user){const h=await PB.connect();if(h&&!dbh) dbh=h;}
     if(!PB.centi.user) throw new Error('Entre com o usuário do Centi para buscar as matrículas.');
-    for(const [m,a] of [[mes,ano],mes===1?[12,ano-1]:[mes-1,ano]]){
-      const r=await PB.centi.cubo(m,a);
-      if(r&&r.Data&&r.Data.length){linhas=r.Data;break;}
+    /* junta o mês das marcações e o seguinte (a referência): quem saiu e quem entrou na troca de mandato aparece em um dos dois */
+    for(const [m,a] of [[mes,ano],mes===12?[1,ano+1]:[mes+1,ano]]){
+      try{const r=await PB.centi.cubo(m,a);if(r&&r.Data&&r.Data.length) linhas=(linhas||[]).concat(r.Data);}catch(e){if(!linhas&&m!==mes) throw e;}
     }
     if(!linhas) throw new Error('O Centi não devolveu o quadro de funcionários desta referência.');
   }catch(e){
@@ -2182,7 +2183,8 @@ async function verBuscarMats(){
     verMats=new Map();verMatsMsg='Matrículas não encontradas: '+(e&&e.message||e);verMatsRef='';verDesenharLista();verMostrar();return;
   }
   if(verMatsRef!==ref) return;
-  const todos=linhas.filter(x=>x.MATRICULA&&x.NOMEFUNC).map(x=>({nome:x.NOMEFUNC,mat:String(x.MATRICULA).trim(),cargo:String(x.CARGO||'').trim()}));
+  const vistos=new Set(),todos=linhas.filter(x=>x.MATRICULA&&x.NOMEFUNC).map(x=>({nome:x.NOMEFUNC,mat:String(x.MATRICULA).trim(),cargo:String(x.CARGO||'').trim()}))
+    .filter(x=>!vistos.has(x.mat)&&vistos.add(x.mat));            // quem está nos dois meses entra uma vez só
   const ver=todos.filter(x=>/vereador/i.test(x.cargo));
   verMats=new Map();let sem=0;
   for(const p of verDados.pessoas.values()){

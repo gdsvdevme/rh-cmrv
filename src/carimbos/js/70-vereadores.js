@@ -124,18 +124,21 @@ async function verBuscarMats(){
 }
 /* layout do Espelho de ponto do Centi (FP170): mesmas colunas, cabeçalho e rodapé.
    Vereador não tem horário cadastrado no relógio: faltas e horas extras saem zeradas, como no FP170 de quem não tem jornada. */
-const VER_COLS=[{t:'Data',w:150},{t:'Marcações',w:160},{t:'Jornada apurada',w:160},{t:'Hs trab.',w:48,n:1},{t:'Adic. not.',w:56,n:1},{t:'Faltas hs.',w:56,n:1},
-  {t:'Falta',w:46,n:1},{t:'HE 50%',w:56,n:1},{t:'HE 100%',w:56,n:1},{t:'Observações',w:262}];
+/* bordas das colunas no PDF do FP170 (A4 deitado, em pontos), medidas no PDF do Centi */
+const VER_X=[36,149.7,270.5,391.4,426.9,468.6,511.2,546.5,587.7,630.3,822];
+const VER_COLS=['Data','Marcações','Jornada apurada','Hs trab.','Adic. not.','Faltas hs.','Falta','HE 50%','HE 100%','Observações']
+  .map((t,i)=>({t,w:VER_X[i+1]-VER_X[i],n:i>=3&&i<=8?1:0}));
+const BRASAO='data:image/jpeg;base64,/*BRASAO_B64*/';
 const verLst=m=>m.map(AFD.hm).join(', ');
 function verModelo(p){
   const e=AFD.espelho(verDados,p.cpf,$('#vIni').value,$('#vFim').value),r=verDados.rep;
   const c=verMats.get(norm(e.nome||p.nome));
   const linhas=e.dias.map(d=>[AFD.dataBr(d.data).slice(0,5)+'  '+d.semana.toUpperCase(),verLst(d.marcas),verLst(d.jornada),AFD.hm(d.min),AFD.hm(d.not),'00:00','0','00:00','00:00','']);
   return {e,
-    topo:['ESTADO DE GOIÁS','MUNICÍPIO DE RIO VERDE',(r.razao||'CAMARA MUNICIPAL DE RIO VERDE').toUpperCase()],
+    topo:['ESTADO DE GOIÁS','MUNICÍPIO DE RIO VERDE','CAMARA MUNICIPAL DE RIO VERDE'],
     ref:String($('#vMes').value).padStart(2,'0')+'/'+$('#vAno').value,
     nome:(c?c.mat+' - ':'')+(e.nome||p.nome).toUpperCase(),
-    info:['CPF: '+String(e.cpf).padStart(11,'0'),'Cargo: '+(c&&c.cargo?c.cargo.toUpperCase():'VEREADOR'),'Órgão: '+(r.razao||'CAMARA MUNICIPAL DE RIO VERDE').toUpperCase(),'Lotação: Vereadores',
+    info:['CPF: '+String(e.cpf).padStart(11,'0'),'Cargo: '+(c&&c.cargo?c.cargo.toUpperCase():'VEREADOR'),'Órgão: '+'CAMARA MUNICIPAL DE RIO VERDE','Lotação: Vereadores',
       'Horário: sem horário fixo (relógio de ponto dos vereadores'+(r.numero?', REP nº '+r.numero:'')+')','Período: '+AFD.dataBr(e.ini)+' a '+AFD.dataBr(e.fim),'Dossiê: '],
     linhas,fds:e.dias.map(d=>d.fds),
     tot:['','','',AFD.hm(e.total),AFD.hm(e.totalNot),'00:00','0','00:00','00:00'],
@@ -148,14 +151,14 @@ function verMostrar(){
   if(!p){if(verDados) $('#vVazio').innerHTML='<h2>Sem espelho para mostrar</h2><p>Ninguém marcou ponto no período escolhido.</p>';return;}
   const m=verModelo(p),tw=VER_COLS.reduce((a,c)=>a+c.w,0);
   $('#vNome').textContent=verNome(e0(m));
-  $('#vEsp').innerHTML='<div class="fp-topo">'+m.topo.map(esc).join('<br>')+'<br><b>Espelho de ponto</b><br>'+esc(m.ref)+'</div>'+
+  $('#vEsp').innerHTML='<div class="fp-cab"><img src="'+BRASAO+'" alt="Brasão de Rio Verde"><div class="fp-topo">'+m.topo.map(esc).join('<br>')+'<br><b>Espelho de ponto</b><br>'+esc(m.ref)+'</div></div>'+
     '<div class="fp-nome">'+esc(m.nome)+'</div><div class="fp-info">'+m.info.map(esc).join('<br>')+'</div>'+
     '<table class="fp"><colgroup>'+VER_COLS.map(c=>'<col style="width:'+(c.w/tw*100).toFixed(2)+'%">').join('')+'</colgroup><thead><tr>'+VER_COLS.map(c=>'<th>'+esc(c.t)+'</th>').join('')+'</tr></thead><tbody>'+
     m.linhas.map((l,i)=>'<tr'+(i%2?' class="z"':'')+'>'+l.map((v,j)=>'<td'+(VER_COLS[j].n?' class="n"':'')+'>'+esc(v)+'</td>').join('')+'</tr>').join('')+
     '<tr class="t">'+m.tot.map((v,j)=>'<td'+(VER_COLS[j].n?' class="n s"':' class="v"')+'>'+esc(v)+'</td>').join('')+'<td class="v"></td></tr></tbody></table>'+
     '<div class="fp-rod"><span>'+esc(m.rodape[0])+'</span><span>'+esc(m.rodape[1])+'</span><span>Página 1 de 1</span></div>';
 }
-/* PDF: uma página A4 por vereador, no formato do FP170 */
+/* PDF: uma página A4 deitada por vereador, com as mesmas medidas do FP170 do Centi (posições tiradas do PDF dele) */
 async function verPdf(lista){
   if(!lista.length) return;
   if(!window.PDFLib){toast('A biblioteca de PDF não carregou. Confira a internet e recarregue a página.');return;}
@@ -163,44 +166,48 @@ async function verPdf(lista){
   try{
     const {PDFDocument,StandardFonts,rgb}=PDFLib;
     const out=await PDFDocument.create(),fn=await out.embedFont(StandardFonts.Helvetica),fb=await out.embedFont(StandardFonts.HelveticaBold);
-    const W=595.28,H=841.89,M=10,preto=rgb(0,0,0),borda=rgb(.55,.55,.55),cab=rgb(.86,.86,.86),zebra=rgb(.94,.94,.94);
-    const esc2=(W-2*M)/VER_COLS.reduce((a,c)=>a+c.w,0),cw=VER_COLS.map(c=>c.w*esc2);
+    const bras=await out.embedJpg(BRASAO);
+    const W=841.89,H=595.27,X=VER_X,L=X[0],R=X[X.length-1],preto=rgb(0,0,0),borda=rgb(.6,.6,.6),cinza=rgb(.86,.86,.86),zebra=rgb(.94,.94,.94);
+    const Y=t=>H-t;                                                  // medidas a partir do topo, como no PDF de referência
     const corta=(s,f,sz,w)=>{let t=wa(s);while(t&&f.widthOfTextAtSize(t,sz)>w) t=t.slice(0,-1);return t;};
-    const txt=(pg,s,x,y,sz,f)=>pg.drawText(wa(s),{x,y,size:sz,font:f||fn,color:preto});
-    const centro=(pg,s,y,sz,f)=>{const t=wa(s);pg.drawText(t,{x:(W-(f||fn).widthOfTextAtSize(t,sz))/2,y,size:sz,font:f||fn,color:preto});};
+    const txt=(pg,s,x,base,sz,f)=>pg.drawText(wa(s),{x,y:Y(base),size:sz,font:f||fn,color:preto});
+    const dir=(pg,s,xr,base,sz)=>{const t=wa(s);pg.drawText(t,{x:xr-fn.widthOfTextAtSize(t,sz),y:Y(base),size:sz,font:fn,color:preto});};
+    const lin=(pg,x1,t1,x2,t2,c)=>pg.drawLine({start:{x:x1,y:Y(t1)},end:{x:x2,y:Y(t2)},thickness:.5,color:c||borda});
+    const CX=467.75,FS=7.2,PASSO=9.64;
     for(let k=0;k<lista.length;k++){
       const m=verModelo(lista[k]),pg=out.addPage([W,H]);
-      let y=H-22;
-      m.topo.forEach(l=>{centro(pg,l,y,6.8);y-=10.5;});
-      centro(pg,'Espelho de ponto',y,6.8,fb);y-=10.5;centro(pg,m.ref,y,6.8);y-=10;
-      pg.drawRectangle({x:M,y:y-11,width:W-2*M,height:11,borderColor:borda,borderWidth:.6});
-      txt(pg,m.nome,M+2,y-8,6.6,fb);y-=11;
-      m.info.forEach(l=>{y-=7.5;txt(pg,l,M+1,y,4.6);});
-      y-=9;
-      const rh=7.3,fs=4.7;
-      const linha=(vals,yy,o)=>{
-        let x=M;
-        if(o.fundo) pg.drawRectangle({x:M,y:yy,width:W-2*M,height:rh,color:o.fundo});
-        vals.forEach((v,j)=>{
-          const c=VER_COLS[j],f=o.bold?fb:fn,s=corta(v,f,fs,cw[j]-3);
-          if(o.grade!==false) pg.drawLine({start:{x,y:yy},end:{x,y:yy+rh},thickness:.4,color:borda});
-          const tx=c.n&&!o.bold?x+cw[j]-2-f.widthOfTextAtSize(s,fs):x+1.5;
-          pg.drawText(s,{x:tx,y:yy+2,size:fs,font:f,color:preto});
-          x+=cw[j];
-        });
-        if(o.grade!==false) pg.drawLine({start:{x:W-M,y:yy},end:{x:W-M,y:yy+rh},thickness:.4,color:borda});
-      };
-      y-=rh+1;linha(VER_COLS.map(c=>c.t),y,{bold:true,fundo:cab});
-      pg.drawRectangle({x:M,y,width:W-2*M,height:rh+1,borderColor:borda,borderWidth:.4});
-      m.linhas.forEach((l,i)=>{y-=rh;linha(l,y,{fundo:i%2?zebra:null});});
-      /* totais: só nas colunas de números, com fundo */
-      y-=rh;let x=M;
-      m.tot.forEach((v,j)=>{if(VER_COLS[j].n){pg.drawRectangle({x,y,width:cw[j],height:rh,color:cab,borderColor:borda,borderWidth:.4});
-        const s=wa(v);pg.drawText(s,{x:x+cw[j]-2-fn.widthOfTextAtSize(s,fs),y:y+2,size:fs,font:fn,color:preto});}x+=cw[j];});
-      /* rodapé */
-      const yr=Math.min(y-60,H-400);
-      txt(pg,m.rodape[0],M+1,yr,4.6);centro(pg,m.rodape[1],yr,4.6);
-      const pgS='Página 1 de 1';txt(pg,pgS,W-M-1-fn.widthOfTextAtSize(pgS,4.6),yr,4.6);
+      /* brasão e linha vertical à esquerda dele */
+      pg.drawImage(bras,{x:39.5,y:Y(95),width:70.5,height:65.3});
+      lin(pg,36,27.5,36,98);
+      /* cabeçalho centralizado */
+      [...m.topo,'Espelho de ponto',m.ref].forEach((l,i)=>{const f=i===3?fb:fn,t=wa(l);pg.drawText(t,{x:CX-f.widthOfTextAtSize(t,9)/2,y:Y(36.5+i*14.17),size:9,font:f,color:preto});});
+      /* nome numa caixa */
+      pg.drawRectangle({x:L,y:Y(116.5),width:R-L,height:13.7,borderColor:borda,borderWidth:.5});
+      txt(pg,corta(m.nome,fb,9,R-L-6),38.3,112.4,9,fb);
+      m.info.forEach((l,i)=>txt(pg,corta(l,fn,FS,R-L-4),38,124.9+i*10.25,FS));
+      /* cabeçalho da tabela */
+      const T0=195.7,T1=209.4;
+      pg.drawRectangle({x:L,y:Y(T1),width:R-L,height:T1-T0,color:cinza,borderColor:borda,borderWidth:.5});
+      VER_COLS.forEach((c,i)=>{lin(pg,X[i],T0,X[i],T1);txt(pg,c.t,X[i]+2,205.3,FS,fb);});
+      /* dias */
+      m.linhas.forEach((l,r)=>{
+        const top=T1+r*PASSO,base=216.5+r*PASSO;
+        if(r%2) pg.drawRectangle({x:L,y:Y(top+PASSO),width:R-L,height:PASSO,color:zebra});
+        l.forEach((v,i)=>{const c=VER_COLS[i];if(!v) return;
+          if(c.n) dir(pg,v,X[i+1]-3,base,FS);else txt(pg,corta(v,fn,FS,c.w-4),X[i]+2,base,FS);});
+      });
+      const fimT=T1+m.linhas.length*PASSO;
+      X.forEach(x=>lin(pg,x,T1,x,fimT));
+      lin(pg,L,fimT,R,fimT);
+      /* totais: caixas cinza só nas colunas de números */
+      m.tot.forEach((v,i)=>{if(!VER_COLS[i].n) return;
+        pg.drawRectangle({x:X[i],y:Y(fimT+PASSO),width:X[i+1]-X[i],height:PASSO,color:cinza,borderColor:borda,borderWidth:.5});
+        dir(pg,v,X[i+1]-3,fimT+7.1,FS);});
+      /* rodapé com linha em cima */
+      lin(pg,L,552.4,R,552.4);
+      txt(pg,m.rodape[0],38,560.2,FS);
+      const ct=wa(m.rodape[1]);pg.drawText(ct,{x:W/2-fn.widthOfTextAtSize(ct,FS)/2+7,y:Y(560.2),size:FS,font:fn,color:preto});
+      dir(pg,'Página 1 de 1',R-4,560.2,FS);
       carga(true,'Gerando PDF…',(k+1)+' de '+lista.length,(k+1)/lista.length);
       if(k%5===4) await pausa();
     }

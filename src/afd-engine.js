@@ -116,7 +116,41 @@ function casarNome(nome,lista){
   a=L.filter(y=>pu(y.n)===pu(n));return a.length===1?a[0].x:null;
 }
 
-const API={casarNome,noturno,lerAFD,espelho,pessoasNoPeriodo,periodoDaReferencia,cpfFmt,hm,dataBr,chave,decodificar,SEMANA};
+/* divide [ini, fim] em meses do calendário; cada mês leva a referência do mês seguinte (a folha fecha no mês seguinte) */
+function mesesDoPeriodo(ini,fim){
+  const L=[];if(!ini||!fim||ini>fim) return L;
+  let a=+ini.slice(0,4),m=+ini.slice(5,7);
+  while(iso(a,m,1)<=fim){
+    const ult=new Date(Date.UTC(a,m,0)).getUTCDate(),i=iso(a,m,1)<ini?ini:iso(a,m,1),f=iso(a,m,ult)>fim?fim:iso(a,m,ult);
+    L.push({ini:i,fim:f,refMes:m===12?1:m+1,refAno:m===12?a+1:a});
+    if(++m>12){m=1;a++;}
+  }
+  return L;
+}
+
+/* ZIP sem compressão (os PDFs já vêm comprimidos): files = [{name, bytes: Uint8Array}] -> Uint8Array */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++) c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++) c=CRC[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function zip(files){
+  const enc=new TextEncoder(),partes=[],central=[],agora=new Date();let off=0;
+  const hora=(agora.getHours()<<11)|(agora.getMinutes()<<5)|(agora.getSeconds()>>1),dia=((agora.getFullYear()-1980)<<9)|((agora.getMonth()+1)<<5)|agora.getDate();
+  for(const f of files){
+    const nome=enc.encode(f.name),crc=crc32(f.bytes),n=f.bytes.length;
+    const h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(10,hora,true);h.setUint16(12,dia,true);h.setUint32(14,crc,true);h.setUint32(18,n,true);h.setUint32(22,n,true);h.setUint16(26,nome.length,true);
+    const c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(12,hora,true);c.setUint16(14,dia,true);c.setUint32(16,crc,true);c.setUint32(20,n,true);c.setUint32(24,n,true);c.setUint16(28,nome.length,true);c.setUint32(42,off,true);
+    partes.push(new Uint8Array(h.buffer),nome,f.bytes);central.push(new Uint8Array(c.buffer),nome);
+    off+=30+nome.length+n;
+  }
+  const tamC=central.reduce((s,x)=>s+x.length,0),e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,tamC,true);e.setUint32(16,off,true);
+  const tudo=partes.concat(central,[new Uint8Array(e.buffer)]),out=new Uint8Array(off+tamC+22);let p=0;
+  for(const x of tudo){out.set(x,p);p+=x.length;}
+  return out;
+}
+
+const API={mesesDoPeriodo,zip,crc32,casarNome,noturno,lerAFD,espelho,pessoasNoPeriodo,periodoDaReferencia,cpfFmt,hm,dataBr,chave,decodificar,SEMANA};
 if(typeof module!=='undefined'&&module.exports) module.exports=API;
 else root.AFD=API;
 })(typeof window!=='undefined'?window:globalThis);

@@ -46,6 +46,7 @@ function verPeriodoPadrao(){
   });
   $('#vTodos').addEventListener('click',()=>{verLista().forEach(p=>verFora.delete(norm(p.nome)));verGuardar();verDesenharLista();});
   $('#vPdf').addEventListener('click',()=>verPdf(verLista().filter(verIncluido)));
+  $('#vMesVer').addEventListener('change',()=>{verMesVer=+$('#vMesVer').value;verMostrar();});
   $('#vPdfUm').addEventListener('click',()=>{const p=verLista().find(x=>x.cpf===verAtual);if(p) verPdf([p]);});
 })();
 async function verAbrir(f){
@@ -87,14 +88,15 @@ function verDesenharLista(){
         '<button type="button" data-c="'+esc(p.cpf)+'">'+esc(verNome(p.nome))+'</button><small>'+(verMats.has(n)?'mat. '+esc(verMats.get(n).mat)+' · ':'')+p.marcacoes+' marc.</small></div>';}).join('')+
     (verMatsMsg?'<p class="muted" style="margin:6px 10px;font-size:12.5px">'+esc(verMatsMsg)+'</p>':'');
   const n=L.filter(verIncluido).length;
-  $('#vPdf').disabled=!n;$('#vPdf').textContent=n?'Baixar PDF dos espelhos ('+n+')':'Baixar PDF dos espelhos';
+  $('#vPdf').disabled=!n;const nm=verMeses().length;
+  $('#vPdf').textContent=!n?'Baixar PDF dos espelhos':nm>1?'Baixar '+nm+' PDFs, um por mês ('+n+' pessoas, ZIP)':'Baixar PDF dos espelhos ('+n+')';
 }
 /* matrícula e cargo no Centi: cubo de funcionários (FP051) do mês das marcações (fim do período) e do mês seguinte, juntos,
    para achar quem saiu do quadro no mês da referência e quem entrou no lugar (o primeiro achado vale: o do mês das marcações).
    Casa pelo nome (o cubo não traz CPF), dando preferência a quem tem cargo de vereador. */
 async function verBuscarMats(){
   if(!verDados) return;
-  const fim=$('#vFim').value||'',mes=+fim.slice(5,7)||+$('#vMes').value,ano=+fim.slice(0,4)||+$('#vAno').value,ref=mes+'/'+ano;
+  const fim=$('#vFim').value||'',mes=+fim.slice(5,7)||+$('#vMes').value,ano=+fim.slice(0,4)||+$('#vAno').value,ref=($('#vIni').value||'')+'/'+mes+'/'+ano;
   if(verMatsRef===ref) return;
   verMatsRef=ref;verMatsMsg='Buscando as matrículas no Centi…';verDesenharLista();
   let linhas=null;
@@ -102,7 +104,9 @@ async function verBuscarMats(){
     if(!PB.centi.user){const h=await PB.connect();if(h&&!dbh) dbh=h;}
     if(!PB.centi.user) throw new Error('Entre com o usuário do Centi para buscar as matrículas.');
     /* junta o mês das marcações e o seguinte (a referência): quem saiu e quem entrou na troca de mandato aparece em um dos dois */
-    for(const [m,a] of [[mes,ano],mes===12?[1,ano+1]:[mes+1,ano]]){
+    const ini=$('#vIni').value||'',lista=[[mes,ano],mes===12?[1,ano+1]:[mes+1,ano]];
+    if(ini&&ini.slice(0,7)!==fim.slice(0,7)) lista.push([+ini.slice(5,7),+ini.slice(0,4)]);   // período de vários meses: também o 1º mês
+    for(const [m,a] of lista){
       try{const r=await PB.centi.cubo(m,a);if(r&&r.Data&&r.Data.length) linhas=(linhas||[]).concat(r.Data);}catch(e){if(!linhas&&m!==mes) throw e;}
     }
     if(!linhas) throw new Error('O Centi não devolveu o quadro de funcionários desta referência.');
@@ -132,13 +136,17 @@ const VER_COLS=['Data','Marcações','Jornada apurada','Hs trab.','Adic. not.','
   .map((t,i)=>({t,w:VER_X[i+1]-VER_X[i],n:i>=3&&i<=8?1:0}));
 const BRASAO='data:image/jpeg;base64,/*BRASAO_B64*/';
 const verLst=m=>m.map(AFD.hm).join(', ');
-function verModelo(p){
-  const e=AFD.espelho(verDados,p.cpf,$('#vIni').value,$('#vFim').value),r=verDados.rep;
+/* meses do período escolhido: cada um vira um espelho (e um PDF) com a sua referência */
+const verMeses=()=>AFD.mesesDoPeriodo($('#vIni').value,$('#vFim').value);
+let verMesVer=-1;                                                   // mês mostrado na pré-visualização (-1: o último)
+function verModelo(p,per){
+  per=per||verMeses().slice(-1)[0];
+  const e=AFD.espelho(verDados,p.cpf,per.ini,per.fim),r=verDados.rep;
   const c=verMats.get(norm(e.nome||p.nome));
   const linhas=e.dias.map(d=>[AFD.dataBr(d.data).slice(0,5)+'  '+d.semana.toUpperCase(),verLst(d.marcas),verLst(d.jornada),AFD.hm(d.min),AFD.hm(d.not),'00:00','0','00:00','00:00','']);
   return {e,
     topo:['ESTADO DE GOIÁS','MUNICÍPIO DE RIO VERDE','CAMARA MUNICIPAL DE RIO VERDE'],
-    ref:String($('#vMes').value).padStart(2,'0')+'/'+$('#vAno').value,
+    ref:String(per.refMes).padStart(2,'0')+'/'+per.refAno,
     nome:(c?c.mat+' - ':'')+(e.nome||p.nome).toUpperCase(),
     info:['CPF: '+String(e.cpf).padStart(11,'0'),'Cargo: '+(c&&c.cargo?c.cargo.toUpperCase():'VEREADOR'),'Órgão: '+'CAMARA MUNICIPAL DE RIO VERDE','Lotação: Vereadores',
       'Horário: sem horário fixo (relógio de ponto dos vereadores'+(r.numero?', REP nº '+r.numero:'')+')','Período: '+AFD.dataBr(e.ini)+' a '+AFD.dataBr(e.fim),'Dossiê: '],
@@ -151,7 +159,12 @@ function verMostrar(){
   const p=verDados&&verLista().find(x=>x.cpf===verAtual);
   $('#vVazio').hidden=!!p;$('#vView').hidden=!p;
   if(!p){if(verDados) $('#vVazio').innerHTML='<h2>Sem espelho para mostrar</h2><p>Ninguém marcou ponto no período escolhido.</p>';return;}
-  const m=verModelo(p),tw=VER_COLS.reduce((a,c)=>a+c.w,0);
+  const ms=verMeses(),sel=$('#vMesVer');
+  if(verMesVer>=ms.length) verMesVer=-1;
+  sel.hidden=ms.length<2;
+  sel.innerHTML=ms.map((x,i)=>'<option value="'+i+'">Ref. '+String(x.refMes).padStart(2,'0')+'/'+x.refAno+' ('+AFD.dataBr(x.ini).slice(3)+')</option>').join('');
+  const iv=verMesVer<0?ms.length-1:verMesVer;sel.value=String(iv);
+  const m=verModelo(p,ms[iv]),tw=VER_COLS.reduce((a,c)=>a+c.w,0);
   $('#vNome').textContent=verNome(e0(m));
   $('#vEsp').innerHTML='<div class="fp-cab"><img src="'+BRASAO+'" alt="Brasão de Rio Verde"><div class="fp-topo">'+m.topo.map(esc).join('<br>')+'<br><b>Espelho de ponto</b><br>'+esc(m.ref)+'</div></div>'+
     '<div class="fp-nome">'+esc(m.nome)+'</div><div class="fp-info">'+m.info.map(esc).join('<br>')+'</div>'+
@@ -161,11 +174,7 @@ function verMostrar(){
     '<div class="fp-rod"><span>'+esc(m.rodape[0])+'</span><span>'+esc(m.rodape[1])+'</span><span>Página 1 de 1</span></div>';
 }
 /* PDF: uma página A4 deitada por vereador, com as mesmas medidas do FP170 do Centi (posições tiradas do PDF dele) */
-async function verPdf(lista){
-  if(!lista.length) return;
-  if(!window.PDFLib){toast('A biblioteca de PDF não carregou. Confira a internet e recarregue a página.');return;}
-  carga(true,'Gerando PDF…','',0);await pausa();
-  try{
+async function verPdfBytes(lista,per,passo){
     const {PDFDocument,StandardFonts,rgb}=PDFLib;
     const out=await PDFDocument.create(),fn=await out.embedFont(StandardFonts.Helvetica),fb=await out.embedFont(StandardFonts.HelveticaBold);
     const bras=await out.embedJpg(BRASAO);
@@ -177,7 +186,7 @@ async function verPdf(lista){
     const lin=(pg,x1,t1,x2,t2,c)=>pg.drawLine({start:{x:x1,y:Y(t1)},end:{x:x2,y:Y(t2)},thickness:.5,color:c||borda});
     const CX=467.75,FS=7.2,PASSO=9.64;
     for(let k=0;k<lista.length;k++){
-      const m=verModelo(lista[k]),pg=out.addPage([W,H]);
+      const m=verModelo(lista[k],per),pg=out.addPage([W,H]);
       /* brasão e linha vertical à esquerda dele */
       pg.drawImage(bras,{x:39.5,y:Y(95),width:70.5,height:65.3});
       lin(pg,36,27.5,36,98);
@@ -210,14 +219,40 @@ async function verPdf(lista){
       txt(pg,m.rodape[0],38,560.2,FS);
       const ct=wa(m.rodape[1]);pg.drawText(ct,{x:W/2-fn.widthOfTextAtSize(ct,FS)/2+7,y:Y(560.2),size:FS,font:fn,color:preto});
       dir(pg,'Página 1 de 1',R-4,560.2,FS);
-      carga(true,'Gerando PDF…',(k+1)+' de '+lista.length,(k+1)/lista.length);
+      if(passo) passo(k);
       if(k%5===4) await pausa();
     }
-    const b=await out.save(),a=document.createElement('a');
-    const nm=lista.length===1?'espelho-'+norm(verNome(lista[0].nome)).replace(/\s+/g,'-'):'espelhos-vereadores';
-    a.href=URL.createObjectURL(new Blob([b],{type:'application/pdf'}));
-    a.download=nm+'-'+$('#vAno').value+'-'+String($('#vMes').value).padStart(2,'0')+'.pdf';
-    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+    return out.save();
+}
+function verBaixar(bytes,nome,tipo){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([bytes],{type:tipo}));a.download=nome;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+}
+/* um mês: um PDF. Vários meses: um PDF por mês (com a referência de cada um), todos num ZIP; mês sem marcação fica de fora */
+async function verPdf(lista){
+  if(!lista.length) return;
+  if(!window.PDFLib){toast('A biblioteca de PDF não carregou. Confira a internet e recarregue a página.');return;}
+  const meses=verMeses();if(!meses.length) return;
+  const base=lista.length===1?'espelho-'+norm(verNome(lista[0].nome)).replace(/\s+/g,'-'):'espelhos-vereadores';
+  const rotulo=x=>x.refAno+'-'+String(x.refMes).padStart(2,'0');
+  carga(true,'Gerando PDF…','',0);await pausa();
+  try{
+    if(meses.length===1){
+      const b=await verPdfBytes(lista,meses[0],k=>carga(true,'Gerando PDF…',(k+1)+' de '+lista.length,(k+1)/lista.length));
+      verBaixar(b,base+'-'+rotulo(meses[0])+'.pdf','application/pdf');
+    }else{
+      const cpfs=new Set(lista.map(p=>p.cpf)),arqs=[];
+      for(let i=0;i<meses.length;i++){
+        const x=meses[i],doMes=AFD.pessoasNoPeriodo(verDados,x.ini,x.fim).filter(p=>cpfs.has(p.cpf));
+        carga(true,'Gerando PDF de '+MESES[x.refMes-1].toLowerCase()+'/'+x.refAno+'…','Mês '+(i+1)+' de '+meses.length,i/meses.length);await pausa();
+        if(!doMes.length) continue;
+        arqs.push({name:base+'-'+rotulo(x)+'.pdf',bytes:await verPdfBytes(doMes,x)});
+      }
+      if(!arqs.length){toast('Ninguém marcou ponto nesses meses.');carga(false);return;}
+      verBaixar(AFD.zip(arqs),base+'-'+rotulo(meses[0])+'-a-'+rotulo(meses[meses.length-1])+'.zip','application/zip');
+      toast(arqs.length+' PDFs, um por mês de referência, baixados num arquivo ZIP.'+(arqs.length<meses.length?' Meses sem marcação ficaram de fora.':''));
+    }
   }catch(e){toast('Não foi possível gerar o PDF: '+(e&&e.message||e));}
   carga(false);
 }

@@ -98,7 +98,7 @@
       <div class="row" style="align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px">
         <span class="muted">Período</span><input id="vIni" type="date" aria-label="Início do período"><span class="muted">a</span><input id="vFim" type="date" aria-label="Fim do período">
       </div>
-      <p class="hint" style="margin:6px 0 0;font-size:12.5px;color:var(--muted)">Como no espelho dos servidores, a referência traz o mês anterior (a referência 12/2026 traz as marcações de novembro). Dá para mudar o período à mão.</p>
+      <p class="hint" style="margin:6px 0 0;font-size:12.5px;color:var(--muted)">Como no espelho dos servidores, a referência traz o mês anterior (a referência 12/2026 traz as marcações de novembro). Dá para mudar o período à mão. Se o período tiver vários meses, sai um PDF por mês, cada um com a sua referência, todos num arquivo ZIP.</p>
     </section>
     <section class="panel">
       <h2><span class="n">3</span>Vereadores</h2>
@@ -112,7 +112,7 @@
     <section class="panel view">
       <div class="empty" id="vVazio"><h2>Anexe o AFD para começar</h2><p>O espelho de cada vereador é montado com as marcações do relógio no período escolhido.<br>Clique no nome na lista para ver o espelho.</p></div>
       <div id="vView" hidden>
-        <div class="bar"><b id="vNome" class="grow"></b><button class="btn sm" id="vPdfUm" type="button">Baixar só este</button></div>
+        <div class="bar"><b id="vNome" class="grow"></b><select id="vMesVer" aria-label="Mês do espelho" hidden></select><button class="btn sm" id="vPdfUm" type="button">Baixar só este</button></div>
         <div class="espv" id="vEsp"></div>
       </div>
     </section>

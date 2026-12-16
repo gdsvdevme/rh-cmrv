@@ -67,6 +67,9 @@ function periodoDaReferencia(mes,ano){
   return {ini:iso(a,m,1),fim:iso(a,m,ult)};
 }
 
+/* minutos de [a, b] entre 22:00 e 05:00 (adicional noturno) */
+const noturno=(a,b)=>Math.max(0,Math.min(b,300)-a)+Math.max(0,b-Math.max(a,1320));
+
 /* espelho de uma pessoa no período [ini, fim]: um dia por linha, marcações em ordem, pares entrada/saída e total */
 function espelho(dados,cpf,ini,fim){
   const k=chave(cpf),porDia=new Map();
@@ -75,18 +78,21 @@ function espelho(dados,cpf,ini,fim){
     if(!porDia.has(x.data)) porDia.set(x.data,new Set());
     porDia.get(x.data).add(x.min);                    // a mesma batida repetida no mesmo minuto conta uma vez
   }
-  const dias=[];let total=0,comMarc=0,impares=0,uteisSem=0;
+  const dias=[];let totalNot=0,total=0,comMarc=0,impares=0,uteisSem=0;
   for(let d=ini;d<=fim;d=proxDia(d)){
     const ds=diaSemana(d),marcas=[...(porDia.get(d)||[])].sort((a,b)=>a-b);
-    let min=0;for(let i=0;i+1<marcas.length;i+=2) min+=marcas[i+1]-marcas[i];
+    /* jornada apurada: como no FP170 do Centi, só os pares completos (a batida que sobra fica fora) */
+    const jornada=marcas.slice(0,marcas.length-(marcas.length%2));
+    let min=0,not=0;for(let i=0;i+1<jornada.length;i+=2){min+=jornada[i+1]-jornada[i];not+=noturno(jornada[i],jornada[i+1]);}
+    totalNot+=not;
     const impar=marcas.length%2===1,fds=ds===0||ds===6;
     if(marcas.length) comMarc++;else if(!fds) uteisSem++;
     if(impar) impares++;
     total+=min;
-    dias.push({data:d,semana:SEMANA[ds],fds,marcas,min,impar});
+    dias.push({data:d,semana:SEMANA[ds],fds,marcas,jornada,min,not,impar});
   }
   const p=dados.pessoas.get(k)||{cpf:k,nome:''};
-  return {cpf:k,nome:p.nome,ini,fim,dias,total,comMarc,impares,uteisSem,
+  return {cpf:k,nome:p.nome,ini,fim,dias,total,totalNot,comMarc,impares,uteisSem,
     maxMarcas:dias.reduce((a,d)=>Math.max(a,d.marcas.length),0)};
 }
 
@@ -98,7 +104,7 @@ function pessoasNoPeriodo(dados,ini,fim){
     .sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
 }
 
-const API={lerAFD,espelho,pessoasNoPeriodo,periodoDaReferencia,cpfFmt,hm,dataBr,chave,decodificar,SEMANA};
+const API={noturno,lerAFD,espelho,pessoasNoPeriodo,periodoDaReferencia,cpfFmt,hm,dataBr,chave,decodificar,SEMANA};
 if(typeof module!=='undefined'&&module.exports) module.exports=API;
 else root.AFD=API;
 })(typeof window!=='undefined'?window:globalThis);

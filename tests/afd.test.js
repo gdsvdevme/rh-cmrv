@@ -48,3 +48,11 @@ test('Latin-1: acentos do arquivo do relógio',()=>{
   const b=Buffer.from(afd,'latin1');
   assert.equal(A.lerAFD(new Uint8Array(b)).rep.razao,'CÂMARA MUNICIPAL DE RIO VERDE');
 });
+
+test('jornada apurada descarta a batida que sobra; adicional noturno das 22h às 5h',()=>{
+  const e=A.espelho(A.lerAFD(afd),'12345678909','2026-11-01','2026-11-30');
+  assert.deepEqual(e.dias.find(x=>x.data==='2026-11-04').jornada,[]);
+  assert.equal(A.noturno(19*60,23*60),60);
+  assert.equal(A.noturno(4*60,8*60),60);
+  assert.equal(A.noturno(8*60,12*60),0);
+});
